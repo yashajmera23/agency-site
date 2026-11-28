@@ -17,18 +17,38 @@ import Cta from '../components/Cta.astro';
 const title = `Small Business Website Design in ${site.days} Days | ${site.name}`;
 const description = `Website design for small businesses and professional firms. A new site in ${site.days} days for ${site.price}, paid once. No monthly fees, no long-term contract.`;
 const url = new URL(import.meta.env.BASE_URL.replace(/\/?$/, '/'), Astro.site).href;
+// One graph so Google sees the brand, the website and the service as one entity.
 const ld = {
   '@context': 'https://schema.org',
-  '@type': 'ProfessionalService',
-  name: site.name,
-  url,
-  description,
-  logo: `${url}favicon.svg`,
-  image: `${url}og.png`,
-  priceRange: site.price,
-  areaServed: ['US', 'GB', 'CA', 'AU'],
-  founder: { '@type': 'Person', name: 'Yash', jobTitle: 'UX designer' },
-  makesOffer: { '@type': 'Offer', name: `Business website in ${site.days} days`, price: site.price.replace(/[^0-9.]/g, ''), priceCurrency: 'USD' },
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      '@id': `${url}#website`,
+      url,
+      name: site.name,
+      alternateName: ['Next Monday web design', 'bynextmonday.com'],
+      inLanguage: 'en',
+      publisher: { '@id': `${url}#org` },
+    },
+    {
+      '@type': ['Organization', 'ProfessionalService'],
+      '@id': `${url}#org`,
+      name: site.name,
+      alternateName: 'Next Monday web design studio',
+      url,
+      description,
+      email: site.email,
+      logo: { '@type': 'ImageObject', url: `${url}logo.png`, width: 500, height: 500 },
+      image: `${url}og.png`,
+      priceRange: site.price,
+      areaServed: ['US', 'GB', 'CA', 'AU'],
+      knowsAbout: ['Website design', 'Web design for small businesses', 'Branding', 'UX design', 'SEO setup'],
+      sameAs: [site.linkedin],
+      founder: { '@type': 'Person', name: 'Yash', jobTitle: 'UX designer' },
+      contactPoint: { '@type': 'ContactPoint', contactType: 'sales', email: site.email, availableLanguage: 'en' },
+      makesOffer: { '@type': 'Offer', name: `Business website in ${site.days} days`, price: site.price.replace(/[^0-9.]/g, ''), priceCurrency: 'USD' },
+    },
+  ],
 };
 ---
 <Base title={title} description={description} ld={[ld]} home>

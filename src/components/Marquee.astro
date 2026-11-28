@@ -4,7 +4,7 @@ const rows = [
   ['Skin clinics', 'Salons', 'Dentists', 'Cleaners', 'Painters', 'Locksmiths'],
 ];
 ---
-<div class="marquee" aria-label={`We build websites for: ${rows.flat().join(', ')}`}>
+<div class="marquee" role="group" aria-label={`We build websites for: ${rows.flat().join(', ')}`}>
   {rows.map((trades, r) => (
     <div class="marquee__track" data-dir={r === 0 ? -1 : 1} aria-hidden="true">
       {[0, 1].map(() => (

@@ -49,7 +49,7 @@ import Arrow from './Arrow.astro';
       <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" hidden />
 
       <p class="start__fail" role="alert" hidden data-fail>
-        That didn't send, sorry. Please email us at <a data-mailto>{site.email}</a>, or <a data-gmail target="_blank" rel="noopener">open it in Gmail</a>. Your message is already filled in.
+        That didn't send, sorry. Please email us at <a data-mailto href={`mailto:${site.email}`}>{site.email}</a>, or <a data-gmail href={`https://mail.google.com/mail/?view=cm&fs=1&to=${site.email}`} target="_blank" rel="noopener">open it in Gmail</a>. Your message is already filled in.
       </p>
 
       <button class="btn btn--lg start__send" type="submit"><span data-send>Send message</span><Arrow /></button>

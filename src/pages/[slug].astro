@@ -24,7 +24,7 @@ const ld = [
     description: n.description,
     url: new URL(path, Astro.site).href,
     areaServed: ['US', 'CA', 'GB', 'AU'],
-    provider: { '@type': 'ProfessionalService', name: site.name, url: home },
+    provider: { '@type': 'ProfessionalService', '@id': `${home}#org`, name: site.name, url: home },
     offers: { '@type': 'Offer', price: site.price.replace(/[^0-9.]/g, ''), priceCurrency: 'USD' },
   },
   {

@@ -1,3 +1,12 @@
+/* Arial tuned to Inter Tight's line metrics, so text doesn't jump when the web font arrives. */
+@font-face {
+  font-family: 'Inter Tight Fallback';
+  src: local('Arial'), local('Helvetica');
+  size-adjust: 96%;
+  ascent-override: 100.9%;
+  descent-override: 25.2%;
+  line-gap-override: 0%;
+}
 :root {
   /* colour */
   --bg: #ffffff;
@@ -15,7 +24,7 @@
   --m-cream: #f6f3ea;
 
   /* type */
-  --font: 'Inter Tight', 'Helvetica Neue', Arial, sans-serif;
+  --font: 'Inter Tight', 'Inter Tight Fallback', 'Helvetica Neue', Arial, sans-serif;
   --t-giant: clamp(5.5rem, 23vw, 22rem);
   --t-h2: clamp(2.5rem, 7vw, 6rem);
   --t-h3: clamp(1.375rem, 2.2vw, 2rem);
