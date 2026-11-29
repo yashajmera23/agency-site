@@ -1,0 +1,76 @@
+---
+// Support form for buyers of the Saltera Shopify theme (Theme Store "support URL").
+// Sends through Web3Forms like the main contact form; falls back to email.
+import Base from '../../layouts/Base.astro';
+import { site } from '../../site.js';
+---
+<Base title="Saltera theme support | Next Monday" description="Get help with the Saltera Shopify theme. We reply within 2 business days." path="/saltera/support/" noindex>
+  <section class="section nhero">
+    <div class="wrap">
+      <span class="label">Saltera for Shopify</span>
+      <h1 class="nhero__h1">Saltera support</h1>
+      <p class="lead">Tell us what's wrong and we'll reply by email within 2 business days. Many answers are already in the <a href="/saltera/docs/">theme guide</a>.</p>
+    </div>
+  </section>
+  <section class="section sup">
+    <div class="wrap">
+      <form class="sup__form" id="sup-form" novalidate data-key={site.formKey} data-email={site.email}>
+        <label class="sup__f">Your name<input name="name" type="text" autocomplete="name" required /></label>
+        <label class="sup__f">Email<input name="email" type="email" autocomplete="email" inputmode="email" required /></label>
+        <label class="sup__f">Store URL<input name="store" type="text" inputmode="url" placeholder="yourstore.myshopify.com" required /></label>
+        <label class="sup__f">What's the problem?<textarea name="message" rows="5" placeholder="What you did, what you expected, and what happened instead." required></textarea></label>
+        <label class="sup__f">Screenshot link (optional)<input name="screenshot" type="text" inputmode="url" placeholder="A link to a screenshot or screen recording" /></label>
+        <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" hidden />
+        <button class="btn btn--lg" type="submit" data-send>Send</button>
+        <p class="sup__msg" role="status" data-msg hidden></p>
+      </form>
+      <p class="sup__alt">Or email <a href={`mailto:${site.email}?subject=Saltera%20support`}>{site.email}</a>.</p>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const form = document.getElementById('sup-form') as HTMLFormElement;
+  const msg = form.querySelector('[data-msg]') as HTMLElement;
+  const btn = form.querySelector('[data-send]') as HTMLButtonElement;
+  const { key, email } = form.dataset;
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!form.checkValidity()) { form.reportValidity(); return; }
+    const d = Object.fromEntries(new FormData(form)) as Record<string, string>;
+    btn.disabled = true; btn.textContent = 'Sending…';
+    let ok = false;
+    try {
+      if (!key) throw new Error('no key');
+      const res = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          access_key: key, subject: `Saltera support: ${d.store}`, from_name: 'Saltera support form',
+          name: d.name, email: d.email, store: d.store, message: d.message,
+          screenshot: d.screenshot || 'none', botcheck: d.botcheck ? 'on' : '',
+        }),
+      });
+      ok = res.ok && (await res.json()).success === true;
+    } catch { ok = false; }
+    btn.disabled = false; btn.textContent = 'Send';
+    msg.hidden = false;
+    if (ok) {
+      msg.textContent = `Thanks. We'll reply to ${d.email} within 2 business days.`;
+      form.reset();
+    } else {
+      msg.innerHTML = `That didn't send, sorry. Please email <a href="mailto:${email}?subject=Saltera%20support">${email}</a>.`;
+    }
+  });
+</script>
+
+<style>
+  .sup { padding-top: 0; }
+  .sup__form { display: grid; gap: 20px; max-width: 560px; }
+  .sup__f { display: grid; gap: 8px; font-weight: 500; }
+  .sup__f input, .sup__f textarea { font: inherit; font-weight: 400; padding: 12px 14px; border: 1px solid #bbb; border-radius: 8px; background: #fff; color: #111; }
+  .sup__f input:focus-visible, .sup__f textarea:focus-visible { outline: 2px solid #111; outline-offset: 2px; }
+  .sup__form .btn { justify-self: start; }
+  .sup__msg, .sup__alt { color: var(--muted); }
+  .sup__alt { margin-top: 24px; }
+</style>

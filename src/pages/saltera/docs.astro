@@ -1,0 +1,34 @@
+---
+// Buyer guide for the Saltera Shopify theme (Theme Store "documentation URL").
+import Base from '../../layouts/Base.astro';
+import { Content } from '../../data/saltera-guide.md';
+---
+<Base title="Saltera theme guide | Next Monday" description="How to set up the Saltera Shopify theme: theme settings, every section, the product page, page templates and updates." path="/saltera/docs/" noindex>
+  <section class="section nhero">
+    <div class="wrap">
+      <span class="label">Saltera for Shopify</span>
+      <h1 class="nhero__h1">Saltera theme guide</h1>
+    </div>
+  </section>
+  <section class="section guide">
+    <div class="wrap guide__body">
+      <Content />
+    </div>
+  </section>
+</Base>
+
+<style is:global>
+  .guide { padding-top: 0; }
+  .guide__body { max-width: 760px; margin-inline: 0; }
+  .guide__body h2 { font-size: 1.6rem; font-weight: 600; letter-spacing: -0.02em; margin: 56px 0 16px; }
+  .guide__body p, .guide__body li { line-height: 1.6; color: var(--ink); }
+  .guide__body p { margin: 0 0 16px; }
+  .guide__body ul, .guide__body ol { padding-left: 1.3em; margin: 0 0 16px; }
+  .guide__body li { margin-bottom: 8px; }
+  .guide__body a { color: var(--ink); text-underline-offset: 3px; }
+  .guide__body hr { border: 0; border-top: 1px solid var(--line, #ddd); margin: 40px 0; }
+  .guide__body code { font-size: 0.9em; background: rgba(0,0,0,0.06); padding: 2px 6px; border-radius: 4px; }
+  .guide__body table { width: 100%; border-collapse: collapse; margin: 0 0 24px; font-size: 0.95rem; display: block; overflow-x: auto; }
+  .guide__body th, .guide__body td { text-align: left; vertical-align: top; padding: 10px 12px 10px 0; border-bottom: 1px solid var(--line, #ddd); }
+  .guide__body th { font-weight: 600; }
+</style>
