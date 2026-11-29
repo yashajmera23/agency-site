@@ -3,7 +3,9 @@ const ga4Id = "G-8CVT8PVQY9";
 
         // Analytics load after the page has loaded, so they never slow the first paint.
         // GA4 cookies stay off for visitors in the EU, UK and nearby (no banner needed); Clarity runs cookieless (consentv2 denied below).
-        if (ga4Id) {
+        // Only the real site counts; local test copies and previews send nothing.
+        const live = /(^|\.)bynextmonday\.com$/.test(location.hostname);
+        if (live && ga4Id) {
           window.dataLayer = window.dataLayer || [];
           window.gtag = function () { dataLayer.push(arguments); };
           const no = { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' };
@@ -12,7 +14,7 @@ const ga4Id = "G-8CVT8PVQY9";
           gtag('js', new Date());
           gtag('config', ga4Id);
         }
-        addEventListener('load', () => {
+        if (live) addEventListener('load', () => {
           const add = (src) => { const s = document.createElement('script'); s.async = true; s.src = src; document.head.appendChild(s); };
           if (ga4Id) add('https://www.googletagmanager.com/gtag/js?id=' + ga4Id);
           if (clarityId) {
