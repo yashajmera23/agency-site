@@ -413,3 +413,14 @@ html { scrollbar-color: #bdbdbd transparent; caret-color: var(--accent); }
   .nchecks { grid-template-columns: 1fr; }
   .nchecks li:nth-last-child(2) { border-bottom: 0; }
 }
+
+/* privacy page */
+.legal { max-width: 68ch; }
+.legal__date { font-size: var(--t-small); color: var(--muted); }
+.legal h2 { font-size: var(--t-h3); font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; margin: clamp(40px, 5vw, 56px) 0 16px; padding-top: 24px; border-top: 1px solid var(--line); }
+.legal p, .legal li { color: var(--muted); }
+.legal p + p, .legal ul + p, .legal p + ul { margin-top: 12px; }
+.legal ul { padding-left: 1.2em; list-style: disc; }
+.legal li + li { margin-top: 8px; }
+.legal a { color: var(--ink); text-underline-offset: 3px; }
+.legal code { font-size: 0.9em; }
