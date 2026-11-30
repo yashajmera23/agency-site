@@ -94,3 +94,44 @@ When you add markets and languages in Shopify, the footer shows country/region a
 ## 10. Updating the theme
 
 When a new version is out, Shopify shows it in **Online Store → Themes**. Add the update as a new theme, check it, then publish. Your settings and content carry over.
+
+Before you edit theme code, duplicate the theme first (**Online Store → Themes → ⋯ → Duplicate**) so you can always go back. Code changes are not covered by support. For bigger changes, we suggest hiring a [Shopify Partner](https://www.shopify.com/partners/directory).
+
+## 11. Support policy
+
+Support is included with Saltera. We reply to every request within 2 business days. Support covers:
+
+- Questions about theme settings, sections and features
+- Bugs in the theme, such as a broken layout, a dead link or a logic error. We fix these in a free update.
+
+Support doesn't cover these paid services:
+
+- Customizations, including code changes and new features
+- Installing, setting up or fixing third-party apps
+- Changes you or others made to the theme code
+- Help updating a theme that has custom code
+
+To get help, use the [Saltera support form](/saltera/support/).
+
+## 12. FAQ
+
+**How do I change the fonts and colors?**
+Open **Theme settings** in the theme editor. Pick fonts under Typography and edit each color scheme under Colors. Every section uses one of the color schemes.
+
+**Why don't I see the country or language selector?**
+The selectors show only when you sell in more than one market or language. Add them in **Settings → Markets** and **Settings → Languages**.
+
+**How do I show color swatches on products?**
+In the product admin, connect the color option to Shopify's Color metafield, then set a color or image for each value. Saltera shows the swatches on the product page, and on product cards when **Show color swatches** is on.
+
+**How do I set up the free-shipping bar in the cart?**
+Open **Theme settings → Cart** and enter the amount for free shipping. The bar shows how far the shopper is from it.
+
+**Why does pickup availability not show?**
+Turn on local pickup for a location in **Settings → Shipping and delivery**. The product page then shows pickup for that location.
+
+**Will I lose my settings when I update?**
+No. When you add the new version, Shopify carries over your settings and content. Code changes you made don't carry over, so keep a note of them.
+
+**Can I use Saltera on more than one store?**
+Each purchase covers one store. Buy the theme again for each extra store.
