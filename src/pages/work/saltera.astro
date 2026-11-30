@@ -1,0 +1,934 @@
+---
+// SALTERA: a made-up hotel of four cliffside villas on a Mediterranean coast.
+// Concept site by Next Monday. A showcase site, not a booking engine.
+import Pic from '../../components/saltera/Pic.astro';
+
+const villas = [
+  { k: 'faro', name: 'Villa Faro', suites: 3, sleeps: 6, size: '280 m²', faces: 'Faces west, with the sunset from the bath',
+    pool: 'A 22 m pool that runs to the cliff edge', water: 'Four minutes down cut steps',
+    text: 'A low house of pale stone on the very edge of the cliff. The pool runs straight at the horizon, and the living room opens on three sides.' },
+  { k: 'grotta', name: 'Villa Grotta', suites: 2, sleeps: 4, size: '190 m²', faces: 'Faces south, in shade all afternoon',
+    pool: 'A plunge pool under a stone arch', water: 'Two minutes, the closest house to the sea',
+    text: 'Built half into the rock, with arched openings and a long olive-wood table on the shaded terrace. The coolest house on the hottest days.' },
+  { k: 'ulivo', name: 'Villa Ulivo', suites: 4, sleeps: 8, size: '360 m²', faces: 'Faces south-west, over the grove to the sea',
+    pool: 'A 15 m pool among the olive trees', water: 'Eight minutes along the old mule path',
+    text: 'Set back among old olive trees on terraced stone walls. The house for families, with a lawn, a kitchen garden and room to spread out.' },
+  { k: 'scoglio', name: 'Villa Scoglio', suites: 6, sleeps: 12, size: '620 m²', faces: 'Faces west and south, across the whole bay',
+    pool: 'A 30 m pool terrace and a sea-water rock pool', water: 'Its own steps straight into the water',
+    text: 'Three stone volumes stepping down the cliff to the water. The largest house, for groups and celebrations, with its own chef’s kitchen.' },
+];
+
+const experiences = [
+  { k: 'boat', img: 'brand-boat', name: 'The day boat', text: 'A wooden boat and a skipper, out to coves you can only reach from the water. Lunch on board, back by five.', alt: 'The Saltera day boat, a white wooden launch with a canvas awning, anchored in a turquoise cove under the cliffs' },
+  { k: 'chef', name: 'The long table', text: 'Our chef cooks what came in on the boats that morning, served on your terrace or on the cliff above the cove.', alt: 'A long table on a cliff terrace at golden hour, with grilled fish, lemons and bread' },
+  { k: 'spa', name: 'The stone spa', text: 'A warm pool in a room cut from the rock, lit by one slot of daylight. Your host books treatments for you.', alt: 'A dim stone spa room with a warm pool and one beam of daylight from the ceiling' },
+  { k: 'swim', name: 'Cliff swims', text: 'Flat rocks, deep clear water and a ladder back up. A guide shows you the best places to jump on your first morning.', alt: 'A swimmer diving from flat rocks into clear deep water' },
+];
+
+// A day at Saltera. bg/fg are the colours the section turns to at each hour.
+const day = [
+  { t: '07:00', img: 'suite-bed', name: 'Coffee on the terrace', text: 'Bread from the village arrives at seven. The sea is still flat and the pool is in shade.', bg: '#e9eeee', fg: '#14232b' },
+  { t: '10:00', img: 'brand-boat', name: 'Out on the boat', text: 'The skipper waits at the bottom of your steps. Two coves before lunch, maybe three.', bg: '#dfe9ea', fg: '#14232b' },
+  { t: '13:30', img: 'chef', name: 'Lunch at the long table', text: 'Grilled fish, lemons from the grove and a long, slow afternoon to follow.', bg: '#ebe3d3', fg: '#14232b' },
+  { t: '17:00', img: 'pool', name: 'The spa, then a swim', text: 'Warm stone, cold sea. The light turns gold on the cliff across the bay.', bg: '#e3cdb0', fg: '#14232b' },
+  { t: '20:30', img: 'dusk', name: 'Dinner under the pines', text: 'Candles on the table, cicadas in the trees and the last blue going out of the sky.', bg: '#33445a', fg: '#eef1f2' },
+  { t: '23:30', img: 'dusk', night: true, name: 'The sea at night', text: 'Lanterns along the path, and the lighthouse turning slowly across the water.', bg: '#0e1820', fg: '#eef1f2' },
+];
+
+const gallery = [
+  { n: 'suite-lounge', alt: 'A reading corner with a deep armchair and a small window onto the sea', cap: 'The reading room in Villa Ulivo.', cls: 'g--wide' },
+  { n: 'suite-bath', alt: 'A carved stone bathtub by an open window, with the sea beyond', cap: 'A stone bath by the window.', cls: 'g--tall' },
+  { n: 'dusk', alt: 'The villas at blue hour seen from the sea, with warm windows glowing', cap: 'The four houses from the water at blue hour.', cls: 'g--full' },
+];
+const kept = [
+  { n: 'brand-sign', alt: 'A limestone marker cut with the word Saltera at the start of a cliff path, wild thyme around it', cap: 'The stone at the top of the cliff path.', r: '4 / 5' },
+  { n: 'brand-key', alt: 'A brass key on a leather tag stamped Saltera, Villa Faro, on a linen bedspread', cap: 'One key per house, on leather from the town.', r: '1 / 1' },
+  { n: 'brand-towel', alt: 'A folded linen beach towel with Saltera stitched in navy, on a stone ledge by the pool', cap: 'Beach linen, stitched by hand.', r: '4 / 5' },
+  { n: 'brand-card', alt: 'A welcome card printed Saltera in navy, beside a bowl of lemons on an olive-wood table', cap: 'A note from your host when you arrive.', r: '1 / 1' },
+];
+const MARK = `<path d="M4 56V26h12v8h10v8h8v14z"/><circle cx="44" cy="20" r="6"/><rect x="34" y="51" width="20" height="1.6"/>`;
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Saltera, a concept hotel site by Next Monday</title>
+    <meta name="description" content="A concept website for a made-up hotel of four cliffside villas, designed and built by Next Monday to show what we make for hotels and resorts. Not a real hotel." />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="canonical" href="https://bynextmonday.com/work/saltera/" />
+    <meta name="theme-color" content="#f1f2f0" />
+    <link rel="icon" type="image/svg+xml" href="/work/saltera/favicon.svg" />
+    <link rel="preload" href="/work/saltera/fonts/gambetta-300.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/work/saltera/fonts/author-400.woff2" as="font" type="font/woff2" crossorigin />
+    <script is:inline>
+      (function () {
+        var d = document.documentElement; d.classList.add('js');
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('calm');
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#villas">Skip to the villas</a>
+
+    <div class="concept" role="note">
+      <span><b>Concept site.</b> Saltera is a made-up hotel.</span>
+      <a href="/#work">Made by Next Monday</a>
+    </div>
+
+    <header class="head" data-head>
+      <button class="head__menu" type="button" aria-expanded="false" aria-controls="menu" data-menu-open>
+        <span class="burger" aria-hidden="true"><i></i><i></i></span>Menu
+      </button>
+      <a class="head__logo logo" href="#top" aria-label="Saltera, back to the top"><svg class="logo__mark" viewBox="4 14 50 42" aria-hidden="true" set:html={MARK} /><span>Saltera</span></a>
+      <a class="head__cta" href="#enquire">Enquire</a>
+    </header>
+
+    <div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Menu" hidden data-menu>
+      <button class="menu__close" type="button" data-menu-close>Close</button>
+      <p class="menu__logo logo" aria-hidden="true"><svg class="logo__mark" viewBox="4 14 50 42" set:html={MARK} /><span>Saltera</span></p>
+      <nav class="menu__nav" aria-label="Sections">
+        <a href="#villas">The villas</a>
+        <a href="#coast">The coast</a>
+        <a href="#days">Days here</a>
+        <a href="#rooms">Inside</a>
+        <a href="#enquire">Enquire</a>
+      </nav>
+      <p class="menu__foot">Capo Salterno, on a made-up stretch of the Mediterranean.<br />Open from April to October.</p>
+    </div>
+
+    <main id="top">
+      <!-- Hero -->
+      <section class="hero" aria-labelledby="hero-h">
+        <Pic n="hero" alt="A wide living room carved into a limestone cliff, open to a deep blue sea and a small rocky islet" eager reveal={false} cls="hero__pic" />
+        <div class="hero__text">
+          <h1 id="hero-h" class="hero__h">Four villas on the<br /><em>edge of the cliff</em></h1>
+          <p class="hero__sub">Pale stone houses, each with its own pool and its own way down to the sea.</p>
+        </div>
+        <a class="hero__scroll" href="#intro">Scroll down</a>
+      </section>
+
+      <!-- Intro -->
+      <section class="intro" id="intro" aria-label="About Saltera">
+        <p class="intro__big">Saltera is four houses of pale stone, set far apart along a kilometre of cliff. Each one has its own pool, its own path to the water and a host who knows when to leave you alone.</p>
+        <div class="intro__row">
+          <Pic n="pool" alt="An infinity pool edge meeting the sea horizon, with one swimmer far away" ratio="4 / 5" cls="intro__pic" />
+          <div class="intro__copy">
+            <p>The houses were built with the cliff, not on top of it. Walls are the same limestone you swim off, roofs are planted with wild thyme, and every room looks at the sea.</p>
+            <p>There is no lobby and no restaurant full of strangers. Breakfast comes to your terrace, dinner is wherever you want it, and the only other guests are the ones you brought.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Villas -->
+      <section class="villas" id="villas" aria-labelledby="villas-h">
+        <div class="villas__head">
+          <h2 id="villas-h" class="h2">The villas</h2>
+          <p class="villas__lede">From a house for two couples to one for a whole wedding party. Each comes with its own staff, chef on request and the boat for a day.</p>
+          <div class="villas__nav">
+            <button type="button" class="round" data-v-prev aria-label="Previous villa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>
+            <button type="button" class="round" data-v-next aria-label="Next villa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></button>
+          </div>
+        </div>
+        <ul class="villas__track" data-track>
+          {villas.map((v) => (
+            <li class="villa">
+              <button type="button" class="villa__btn" data-villa={v.k} aria-haspopup="dialog">
+                <Pic n={`villa-${v.k}`} alt={`${v.name}, ${v.text.split('.')[0].toLowerCase()}`} ratio="4 / 5" reveal={false} />
+                <span class="villa__name">{v.name}</span>
+                <span class="villa__meta">{v.suites} suites, sleeps {v.sleeps}, {v.size}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {villas.map((v) => (
+        <dialog class="sheet" id={`sheet-${v.k}`} aria-labelledby={`sheet-${v.k}-h`} data-sheet={v.k}>
+          <div class="sheet__in">
+            <button type="button" class="sheet__close" data-sheet-close>Close</button>
+            <div class="sheet__pics">
+              <Pic n={`villa-${v.k}`} alt={`${v.name} from outside`} ratio="4 / 5" reveal={false} cls="sheet__main" />
+              <Pic n="suite-bed" alt="A suite with a low linen bed facing a full-height window onto the sea" ratio="4 / 3" reveal={false} />
+              <Pic n="pool" alt="The pool edge meeting the sea" ratio="4 / 3" reveal={false} />
+            </div>
+            <div class="sheet__text">
+              <h2 id={`sheet-${v.k}-h`} class="h2">{v.name}</h2>
+              <p class="sheet__lede">{v.text}</p>
+              <dl class="facts">
+                <div><dt>Suites</dt><dd>{v.suites}, each with its own bath</dd></div>
+                <div><dt>Sleeps</dt><dd>Up to {v.sleeps} guests</dd></div>
+                <div><dt>Size</dt><dd>{v.size} inside, plus terraces</dd></div>
+                <div><dt>Pool</dt><dd>{v.pool}</dd></div>
+                <div><dt>To the sea</dt><dd>{v.water}</dd></div>
+                <div><dt>The view</dt><dd>{v.faces}</dd></div>
+              </dl>
+              <a class="btn" href="#enquire" data-enquire={v.name}>Ask about {v.name}</a>
+            </div>
+          </div>
+        </dialog>
+      ))}
+
+      <!-- Coast -->
+      <section class="coast" id="coast" aria-labelledby="coast-h">
+        <div class="coast__band">
+          <h2 id="coast-h" class="coast__h">A kilometre of cliff,<br /><em>and nobody else on it</em></h2>
+          <p>Capo Salterno is a headland of limestone, pine and wild herbs, with coves below that you reach on foot or by boat. The nearest village is twenty minutes away, and it has one bakery and two bars.</p>
+        </div>
+        <div class="coast__photo">
+          <Pic n="coast-aerial" alt="A drone view of a rocky coastline with turquoise coves and four small white villas along the cliff" cls="coast__pic" reveal={false} />
+          <div class="coast__card">
+            <h3>Getting here</h3>
+            <p>Fifty minutes by car from the airport, or an hour by boat from the harbour. We collect you either way, and the car waits while you swim if you want to stop on the way.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Experiences -->
+      <section class="exp" aria-labelledby="exp-h">
+        <h2 id="exp-h" class="h2 exp__h">Days on the water and off it</h2>
+        <div class="exp__grid">
+          <div class="exp__stage" aria-hidden="true">
+            {experiences.map((e, i) => (
+              <div class:list={['exp__img', { 'is-on': i === 0 }]} data-exp-img={e.k}><Pic n={e.img ?? e.k} alt="" ratio="4 / 5" reveal={false} /></div>
+            ))}
+          </div>
+          <ul class="exp__list">
+            {experiences.map((e, i) => (
+              <li class:list={['exp__item', { 'is-on': i === 0 }]} data-exp={e.k} tabindex="0">
+                <div class="exp__inline"><Pic n={e.img ?? e.k} alt={e.alt} ratio="4 / 3" reveal={false} /></div>
+                <h3>{e.name}</h3>
+                <p>{e.text}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <!-- A day here -->
+      <section class="days" id="days" aria-labelledby="days-h" style={`--bg:${day[0].bg};--fg:${day[0].fg}`} data-days>
+        <div class="days__in">
+          <div class="days__txt">
+          <h2 id="days-h" class="h2">A day at Saltera</h2>
+          <p class="days__hint">Drag the sun across the day.</p>
+          <div class="days__now" aria-live="polite">
+            <p class="days__t" data-day-t>{day[0].t}</p>
+            <h3 class="days__name" data-day-name>{day[0].name}</h3>
+            <p class="days__text" data-day-text>{day[0].text}</p>
+          </div>
+          <div class="days__bar">
+            <input class="days__range" type="range" min="0" max={day.length - 1} step="1" value="0" aria-label="Time of day" aria-valuetext={`${day[0].t}, ${day[0].name}`} data-day-range />
+            <ol class="days__ticks" aria-hidden="true">
+              {day.map((d, i) => <li><button type="button" tabindex="-1" data-day-tick={i}>{d.t}</button></li>)}
+            </ol>
+          </div>
+          </div>
+          <div class="days__pics" aria-hidden="true">
+            {day.map((d, i) => <div class:list={['days__img', { 'is-on': i === 0, 'is-night': d.night }]} data-day-img={i}><Pic n={d.img} alt="" reveal={false} /></div>)}
+          </div>
+        </div>
+        <script type="application/json" id="day-data" set:html={JSON.stringify(day)} />
+      </section>
+
+      <!-- Inside -->
+      <section class="rooms" id="rooms" aria-labelledby="rooms-h">
+        <div class="rooms__head">
+          <h2 id="rooms-h" class="h2">Inside the houses</h2>
+          <p>Linen, olive wood and the same pale stone as the cliff. Furniture by makers from the island, and nothing on the walls that competes with the window.</p>
+        </div>
+        <div class="rooms__grid">
+          {gallery.map((g) => (
+            <figure class:list={['g', g.cls]}>
+              <Pic n={g.n} alt={g.alt} />
+              <figcaption>{g.cap}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </section>
+
+      <!-- Details -->
+      <section class="kept" aria-labelledby="kept-h">
+        <div class="rooms__head">
+          <h2 id="kept-h" class="h2">The small things</h2>
+          <p>A key you can feel, a towel that dries in the sun, a card written by hand. The name sits on them quietly, the way it does on the stone by the path.</p>
+        </div>
+        <div class="kept__grid">
+          {kept.map((k) => (
+            <figure class="g">
+              <Pic n={k.n} alt={k.alt} ratio={k.r} />
+              <figcaption>{k.cap}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </section>
+
+      <!-- Enquire -->
+      <section class="enq" id="enquire" aria-labelledby="enq-h">
+        <div class="enq__intro">
+          <h2 id="enq-h" class="h2">Ask about a stay</h2>
+          <p>Tell us when you would like to come and who is coming. Your host answers within a day, with the houses that are free and what a stay would cost.</p>
+          <dl class="enq__contact">
+            <div><dt>Season</dt><dd>April to October</dd></div>
+            <div><dt>Minimum stay</dt><dd>Three nights, seven in August</dd></div>
+            <div><dt>Write to us</dt><dd><a href="mailto:stay@saltera.example">stay@saltera.example</a></dd></div>
+          </dl>
+        </div>
+        <form class="form" data-form novalidate>
+          <div class="f f--full vs" data-vs>
+            <span id="vs-l">Villa</span>
+            <button type="button" class="dp__field" aria-haspopup="listbox" aria-expanded="false" aria-controls="vs-list" aria-labelledby="vs-l vs-v" data-vs-open>
+              <span id="vs-v" data-vs-value>Not sure yet</span>
+              <svg class="vs__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+            </button>
+            <input type="hidden" name="villa" value="" data-villa-select />
+            <ul class="vs__list" id="vs-list" role="listbox" aria-labelledby="vs-l" tabindex="-1" hidden data-vs-list>
+              <li class="vs__opt" id="vs-o0" role="option" aria-selected="true" data-v=""><b>Not sure yet</b><small>Your host will suggest one</small></li>
+              {villas.map((v, i) => <li class="vs__opt" id={`vs-o${i + 1}`} role="option" aria-selected="false" data-v={v.name}><b>{v.name}</b><small>{v.suites} suites, sleeps {v.sleeps}</small></li>)}
+            </ul>
+          </div>
+          <div class="f f--full dp" data-dp>
+            <span id="dp-l">Dates</span>
+            <button type="button" class="dp__field" aria-haspopup="dialog" aria-expanded="false" aria-controls="dp-pop" aria-labelledby="dp-l dp-v" data-dp-open>
+              <span id="dp-v" class="dp__value is-empty" data-dp-value>Choose when you arrive and leave</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2" /><path d="M3.5 10h17M8 3v4M16 3v4" /></svg>
+            </button>
+            <input type="hidden" name="arrive" data-dp-in />
+            <input type="hidden" name="leave" data-dp-out />
+            <div class="dp__pop" id="dp-pop" role="dialog" aria-label="Choose your dates" hidden data-dp-pop>
+              <div class="dp__top">
+                <button type="button" class="dp__nav" data-dp-prev aria-label="Earlier months"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>
+                <p class="dp__hint" aria-live="polite" data-dp-hint>Pick the day you arrive</p>
+                <button type="button" class="dp__nav" data-dp-next aria-label="Later months"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></button>
+              </div>
+              <div class="dp__months" data-dp-months></div>
+              <div class="dp__foot">
+                <p class="dp__sum" data-dp-sum>Open April to October. Three nights minimum, seven in August.</p>
+                <div class="dp__acts">
+                  <button type="button" class="dp__clear" data-dp-clear>Clear</button>
+                  <button type="button" class="btn btn--s" data-dp-done>Done</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <label class="f"><span>Guests</span><input type="number" name="guests" min="1" max="12" value="4" inputmode="numeric" /></label>
+          <label class="f"><span>Your name</span><input type="text" name="name" autocomplete="name" /></label>
+          <label class="f f--full"><span>Email</span><input type="email" name="email" autocomplete="email" /></label>
+          <label class="f f--full"><span>Anything we should know</span><textarea name="note" rows="3" placeholder="A birthday, a boat day, a cot for the baby"></textarea></label>
+          <div class="form__end">
+            <button class="btn" type="submit">Send the enquiry</button>
+            <p class="form__note">This is a demo, so nothing is sent.</p>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <p class="foot__word logo" aria-hidden="true"><svg class="logo__mark" viewBox="4 14 50 42" set:html={MARK} /><span>Saltera</span></p>
+      <div class="foot__row">
+        <p>Capo Salterno, on a made-up stretch of the Mediterranean.</p>
+        <p>A concept hotel site by <a href="/#work">Next Monday</a>. Saltera, its villas and guests are made up.</p>
+        <a href="#top" class="foot__up">Back to the top</a>
+      </div>
+    </footer>
+
+    <div class="toast" role="status" aria-live="polite" data-toast></div>
+
+    <script>
+      import gsap from 'gsap';
+      import { ScrollTrigger } from 'gsap/ScrollTrigger';
+      import Lenis from 'lenis';
+
+      gsap.registerPlugin(ScrollTrigger);
+      const $ = (s: string, r: ParentNode = document) => r.querySelector(s) as HTMLElement;
+      const $$ = (s: string, r: ParentNode = document) => [...r.querySelectorAll(s)] as HTMLElement[];
+      const root = document.documentElement;
+      const calm = root.classList.contains('calm');
+      const EASE = 'power4.out'; // matches cubic-bezier(0.22, 1, 0.36, 1) used in the CSS
+
+      // toast
+      const toast = $('[data-toast]'); let tt = 0;
+      const say = (msg: string) => { toast.textContent = msg; toast.classList.add('is-on'); clearTimeout(tt); tt = window.setTimeout(() => toast.classList.remove('is-on'), 3600); };
+
+      // smooth scroll
+      let lenis: Lenis | null = null;
+      if (!calm) {
+        lenis = new Lenis({ lerp: 0.085 });
+        lenis.on('scroll', ScrollTrigger.update);
+        gsap.ticker.add((t) => lenis!.raf(t * 1000));
+        gsap.ticker.lagSmoothing(0);
+      }
+      const go = (target: number | HTMLElement) => {
+        if (lenis) lenis.scrollTo(target, { duration: 1.4, offset: target === 0 ? 0 : -64 });
+        else window.scrollTo({ top: typeof target === 'number' ? target : target.getBoundingClientRect().top + scrollY - 64, behavior: calm ? 'auto' : 'smooth' });
+      };
+      $$('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => {
+        const id = a.getAttribute('href')!; const t = id === '#top' ? 0 : document.querySelector(id) as HTMLElement | null;
+        if (t === null) return; e.preventDefault(); closeMenu(); closeSheets(); go(t);
+      }));
+
+      // header: white over the hero, solid after
+      const head = $('[data-head]');
+      new IntersectionObserver(([e]) => head.classList.toggle('is-solid', !e.isIntersecting), { rootMargin: '-72px 0px 0px 0px' }).observe($('.hero'));
+
+      // menu
+      const menu = $('[data-menu]'); const openBtn = $('[data-menu-open]');
+      function openMenu() {
+        menu.hidden = false; openBtn.setAttribute('aria-expanded', 'true'); lenis?.stop(); root.classList.add('locked');
+        if (!calm) gsap.fromTo(menu, { clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0% 0)', duration: 0.6, ease: EASE });
+        if (!calm) gsap.fromTo('.menu__nav a', { y: 12, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, stagger: 0.05, delay: 0.2, ease: EASE });
+        ($('.menu__nav a') as HTMLElement).focus();
+      }
+      function closeMenu() {
+        if (menu.hidden) return;
+        menu.hidden = true; openBtn.setAttribute('aria-expanded', 'false'); lenis?.start(); root.classList.remove('locked'); openBtn.focus();
+      }
+      openBtn.addEventListener('click', openMenu);
+      $('[data-menu-close]').addEventListener('click', closeMenu);
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(); });
+
+      // hero entrance
+      if (!calm) {
+        gsap.fromTo('.hero__pic', { scale: 1.06 }, { scale: 1, duration: 2.2, ease: EASE });
+      }
+
+      // photos open like shutters as they come into view
+      if (!calm) {
+        $$('[data-reveal]').forEach((el) => {
+          gsap.fromTo(el, { clipPath: 'inset(12% 0% 12% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.1, ease: EASE, scrollTrigger: { trigger: el, start: 'top 88%', once: true } });
+          const img = el.querySelector('img, .pic__ph');
+          if (img) gsap.fromTo(img, { scale: 1.08 }, { scale: 1, duration: 1.4, ease: EASE, scrollTrigger: { trigger: el, start: 'top 88%', once: true } });
+        });
+      }
+
+      // villa carousel: buttons, drag and keyboard on the native scroller
+      const track = $('[data-track]');
+      const step = () => (track.querySelector('.villa') as HTMLElement).offsetWidth + parseFloat(getComputedStyle(track).columnGap || '0');
+      const slide = (dir: number) => track.scrollBy({ left: dir * step(), behavior: calm ? 'auto' : 'smooth' });
+      $('[data-v-prev]').addEventListener('click', () => slide(-1));
+      $('[data-v-next]').addEventListener('click', () => slide(1));
+      const syncNav = () => {
+        ($('[data-v-prev]') as HTMLButtonElement).disabled = track.scrollLeft < 4;
+        ($('[data-v-next]') as HTMLButtonElement).disabled = track.scrollLeft + track.clientWidth > track.scrollWidth - 4;
+      };
+      track.addEventListener('scroll', syncNav, { passive: true }); syncNav();
+      let drag: { x: number; left: number; moved: boolean } | null = null;
+      track.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') return; drag = { x: e.clientX, left: track.scrollLeft, moved: false }; track.classList.add('is-drag'); });
+      window.addEventListener('pointermove', (e) => { if (!drag) return; const dx = e.clientX - drag.x; if (Math.abs(dx) > 4) drag.moved = true; track.scrollLeft = drag.left - dx; });
+      window.addEventListener('pointerup', () => { if (!drag) return; const moved = drag.moved; drag = null; track.classList.remove('is-drag');
+        if (moved) { const i = Math.round(track.scrollLeft / step()); track.scrollTo({ left: i * step(), behavior: 'smooth' }); track.addEventListener('click', (ev) => ev.stopPropagation(), { capture: true, once: true }); } });
+
+      // villa sheets (native dialogs)
+      const sheets = $$('[data-sheet]') as unknown as HTMLDialogElement[];
+      function closeSheets() { sheets.forEach((d) => d.open && d.close()); }
+      $$('[data-villa]').forEach((b) => b.addEventListener('click', () => {
+        const d = document.getElementById(`sheet-${b.dataset.villa}`) as HTMLDialogElement;
+        d.showModal(); lenis?.stop(); root.classList.add('locked');
+        if (!calm) gsap.fromTo(d.querySelector('.sheet__in'), { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: EASE });
+      }));
+      sheets.forEach((d) => {
+        d.addEventListener('close', () => { lenis?.start(); root.classList.remove('locked'); });
+        d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
+        d.querySelector('[data-sheet-close]')!.addEventListener('click', () => d.close());
+      });
+      // villa picker: a styled listbox that writes to a hidden input
+      const vs = (() => {
+        const wrap = $('[data-vs]'); const btn = $('[data-vs-open]') as HTMLButtonElement; const list = $('[data-vs-list]');
+        const input = $('[data-villa-select]') as HTMLInputElement; const label = $('[data-vs-value]');
+        const opts = $$('.vs__opt'); let active = 0;
+        const mark = (i: number) => { active = i; opts.forEach((o, k) => o.classList.toggle('is-active', k === i)); list.setAttribute('aria-activedescendant', opts[i].id); opts[i].scrollIntoView({ block: 'nearest' }); };
+        const set = (v: string) => { const i = Math.max(0, opts.findIndex((o) => o.dataset.v === v)); input.value = opts[i].dataset.v!; label.textContent = opts[i].querySelector('b')!.textContent; opts.forEach((o, k) => o.setAttribute('aria-selected', String(k === i))); return i; };
+        const open = () => { list.hidden = false; btn.setAttribute('aria-expanded', 'true'); mark(Math.max(0, opts.findIndex((o) => o.getAttribute('aria-selected') === 'true'))); list.focus({ preventScroll: true }); };
+        const close = (focus = true) => { if (list.hidden) return; list.hidden = true; btn.setAttribute('aria-expanded', 'false'); if (focus) btn.focus({ preventScroll: true }); };
+        btn.addEventListener('click', () => (list.hidden ? open() : close()));
+        btn.addEventListener('keydown', (e) => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); open(); } });
+        list.addEventListener('keydown', (e) => {
+          const n = opts.length;
+          if (e.key === 'ArrowDown') { e.preventDefault(); mark((active + 1) % n); }
+          else if (e.key === 'ArrowUp') { e.preventDefault(); mark((active - 1 + n) % n); }
+          else if (e.key === 'Home') { e.preventDefault(); mark(0); }
+          else if (e.key === 'End') { e.preventDefault(); mark(n - 1); }
+          else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); set(opts[active].dataset.v!); close(); }
+          else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); }
+          else if (e.key === 'Tab') close(false);
+        });
+        opts.forEach((o, k) => { o.addEventListener('pointermove', () => active !== k && mark(k)); o.addEventListener('click', () => { set(o.dataset.v!); close(); }); });
+        document.addEventListener('pointerdown', (e) => { if (!wrap.contains(e.target as Node)) close(false); });
+        return { set };
+      })();
+      $$('[data-enquire]').forEach((a) => a.addEventListener('click', () => vs.set(a.dataset.enquire!)));
+
+      // experiences: the photo follows the item you point at
+      const items = $$('[data-exp]');
+      const showExp = (k: string) => {
+        items.forEach((x) => x.classList.toggle('is-on', x.dataset.exp === k));
+        $$('[data-exp-img]').forEach((x) => x.classList.toggle('is-on', x.dataset.expImg === k));
+      };
+      items.forEach((it) => { it.addEventListener('pointerenter', () => showExp(it.dataset.exp!)); it.addEventListener('focus', () => showExp(it.dataset.exp!)); });
+
+      // a day at Saltera
+      const day = JSON.parse(document.getElementById('day-data')!.textContent!);
+      const days = $('[data-days]'); const range = $('[data-day-range]') as HTMLInputElement;
+      let cur = 0;
+      function setDay(i: number) {
+        if (i === cur) return; cur = i; const d = day[i];
+        range.value = String(i); range.setAttribute('aria-valuetext', `${d.t}, ${d.name}`);
+        $$('[data-day-tick]').forEach((b) => b.classList.toggle('is-on', Number(b.dataset.dayTick) === i));
+        const swap = () => { $('[data-day-t]').textContent = d.t; $('[data-day-name]').textContent = d.name; $('[data-day-text]').textContent = d.text; };
+        $$('[data-day-img]').forEach((x) => x.classList.toggle('is-on', Number(x.dataset.dayImg) === i));
+        if (calm) { swap(); days.style.setProperty('--bg', d.bg); days.style.setProperty('--fg', d.fg); return; }
+        gsap.to(days, { '--bg': d.bg, '--fg': d.fg, duration: 0.8, ease: EASE });
+        gsap.to('.days__now', { opacity: 0, y: -6, duration: 0.18, ease: 'power1.in', onComplete: () => { swap(); gsap.fromTo('.days__now', { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.4, ease: EASE }); } });
+      }
+      range.addEventListener('input', () => setDay(Number(range.value)));
+      $$('[data-day-tick]').forEach((b) => b.addEventListener('click', () => setDay(Number(b.dataset.dayTick))));
+      ($('[data-day-tick="0"]') as HTMLElement).classList.add('is-on');
+
+      // ---------- stay dates picker ----------
+      // Open 1 April to 31 October. Three nights minimum, seven if any night falls in August.
+      {
+        const wrap = $('[data-dp]'); const field = $('[data-dp-open]'); const pop = $('[data-dp-pop]');
+        const monthsEl = $('[data-dp-months]'); const hint = $('[data-dp-hint]'); const sum = $('[data-dp-sum]');
+        const valueEl = $('[data-dp-value]'); const inEl = $('[data-dp-in]') as HTMLInputElement; const outEl = $('[data-dp-out]') as HTMLInputElement;
+        const DAY = 864e5;
+        const ymd = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        const parse = (s: string) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+        const nightsOf = (a: Date, b: Date) => Math.round((b.getTime() - a.getTime()) / DAY);
+        const inSeason = (d: Date) => d.getMonth() >= 3 && d.getMonth() <= 9;
+        const today = new Date(); today.setHours(0, 0, 0, 0);
+        const open = (d: Date) => d >= today && inSeason(d);
+        const minFor = (a: Date, b: Date) => { for (let t = a.getTime(); t < b.getTime(); t += DAY) if (new Date(t).getMonth() === 7) return 7; return 3; };
+        const long = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+        const short = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+        const monthName = new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric' });
+        // first month with an open day
+        let view = new Date(today.getFullYear(), today.getMonth(), 1);
+        while (!inSeason(view) || new Date(view.getFullYear(), view.getMonth() + 1, 0) < today) view = new Date(view.getFullYear(), view.getMonth() + 1, 1);
+        const first = new Date(view);
+        let a: Date | null = null, b: Date | null = null, hover: Date | null = null, focusKey = ymd(view);
+        const count = () => (matchMedia('(min-width: 760px)').matches ? 2 : 1);
+        // skip the closed winter months when paging
+        const shift = (d: Date, n: number) => { let x = new Date(d.getFullYear(), d.getMonth() + n, 1); while (!inSeason(x)) x = new Date(x.getFullYear(), x.getMonth() + Math.sign(n), 1); return x; };
+
+        function render() {
+          const n = count(); let html = ''; let m = new Date(view);
+          for (let i = 0; i < n; i++) {
+            const y = m.getFullYear(), mo = m.getMonth(); const lead = (new Date(y, mo, 1).getDay() + 6) % 7; const days = new Date(y, mo + 1, 0).getDate();
+            html += `<div class="dp__month"><p class="dp__mname">${monthName.format(m)}</p><div class="dp__grid" role="grid" aria-label="${monthName.format(m)}"><div class="dp__row dp__wd" role="row">${['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].map((w) => `<span role="columnheader">${w}</span>`).join('')}</div><div class="dp__row" role="row">`;
+            for (let k = 0; k < lead; k++) html += '<span class="dp__cell" role="gridcell"></span>';
+            for (let d = 1; d <= days; d++) {
+              const dt = new Date(y, mo, d); const key = ymd(dt); const ok = open(dt);
+              const end = b || (a && hover && hover > a ? hover : null);
+              const cls = ['dp__cell'];
+              if (a && key === ymd(a)) cls.push('is-start', end && ymd(end) !== key ? 'is-ranged' : '');
+              if (end && key === ymd(end)) cls.push('is-end', b ? '' : 'is-preview');
+              if (a && end && dt > a && dt < end) cls.push('is-in');
+              if (a && end && (dt.getDay() === 1 || d === 1)) cls.push('is-rowstart');
+              if (a && end && (dt.getDay() === 0 || d === days)) cls.push('is-rowend');
+              if (key === ymd(today)) cls.push('is-today');
+              const sel = (a && key === ymd(a)) || (b && key === ymd(b));
+              html += `<span class="${cls.join(' ')}" role="gridcell"><button type="button" data-d="${key}" tabindex="${key === focusKey ? 0 : -1}" ${ok ? '' : 'disabled'} aria-selected="${sel ? 'true' : 'false'}" aria-label="${long.format(dt)}${ok ? '' : ', closed'}">${d}</button></span>`;
+              if ((lead + d) % 7 === 0 && d !== days) html += '</div><div class="dp__row" role="row">';
+            }
+            html += '</div></div></div>';
+            m = shift(m, 1);
+          }
+          monthsEl.innerHTML = html;
+          ($('[data-dp-prev]') as HTMLButtonElement).disabled = view <= first;
+        }
+
+        function summary() {
+          if (a && b) {
+            const n = nightsOf(a, b);
+            const txt = `${short.format(a)} to ${short.format(b)}, ${n} nights`;
+            sum.textContent = txt; hint.textContent = 'Your dates'; valueEl.textContent = txt; valueEl.classList.remove('is-empty');
+            inEl.value = ymd(a); outEl.value = ymd(b);
+          } else {
+            sum.textContent = 'Open April to October. Three nights minimum, seven in August.';
+            hint.textContent = a ? 'Now pick the day you leave' : 'Pick the day you arrive';
+            valueEl.textContent = 'Choose when you arrive and leave'; valueEl.classList.add('is-empty'); inEl.value = ''; outEl.value = '';
+          }
+        }
+
+        function pick(d: Date) {
+          if (!a || b || d <= a) { a = d; b = null; hover = null; }
+          else {
+            const need = minFor(a, d);
+            if (nightsOf(a, d) < need) { hint.textContent = need === 7 ? 'Stays in August are at least seven nights' : 'Stays are at least three nights'; focusKey = ymd(d); render(); refocus(); return; }
+            b = d;
+          }
+          focusKey = ymd(d); render(); summary(); refocus();
+        }
+        const refocus = () => (monthsEl.querySelector(`[data-d="${focusKey}"]`) as HTMLElement | null)?.focus();
+
+        function openPop() {
+          if (a) { view = new Date(a.getFullYear(), a.getMonth(), 1); focusKey = ymd(a); }
+          pop.hidden = false; field.setAttribute('aria-expanded', 'true'); render();
+          if (!calm) gsap.fromTo(pop, { y: -6, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3, ease: EASE });
+          refocus();
+        }
+        function closePop(back = true) { if (pop.hidden) return; pop.hidden = true; field.setAttribute('aria-expanded', 'false'); hover = null; if (back) field.focus(); }
+
+        field.addEventListener('click', () => (pop.hidden ? openPop() : closePop()));
+        $('[data-dp-done]').addEventListener('click', () => closePop());
+        $('[data-dp-clear]').addEventListener('click', () => { a = b = hover = null; render(); summary(); });
+        $('[data-dp-prev]').addEventListener('click', () => { view = shift(view, -1); if (view < first) view = new Date(first); render(); });
+        $('[data-dp-next]').addEventListener('click', () => { view = shift(view, 1); render(); });
+        monthsEl.addEventListener('click', (e) => { const btn = (e.target as HTMLElement).closest('button[data-d]') as HTMLButtonElement | null; if (btn && !btn.disabled) pick(parse(btn.dataset.d!)); });
+        monthsEl.addEventListener('pointerover', (e) => {
+          const btn = (e.target as HTMLElement).closest('button[data-d]') as HTMLButtonElement | null;
+          if (!btn || !a || b || btn.disabled) return; const d = parse(btn.dataset.d!); if (hover && ymd(hover) === ymd(d)) return; hover = d; focusKey = btn.dataset.d!; render();
+        });
+        monthsEl.addEventListener('keydown', (e) => {
+          const btn = (e.target as HTMLElement).closest('button[data-d]') as HTMLButtonElement | null; if (!btn) return;
+          const step: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
+          if (!(e.key in step)) return; e.preventDefault();
+          let d = new Date(parse(btn.dataset.d!).getTime() + step[e.key] * DAY);
+          let guard = 0; while (!open(d) && guard++ < 200) d = new Date(d.getTime() + Math.sign(step[e.key]) * DAY);
+          if (!open(d)) return;
+          const last = shift(view, count() - 1);
+          if (d < view) view = new Date(d.getFullYear(), d.getMonth(), 1);
+          else if (d >= new Date(last.getFullYear(), last.getMonth() + 1, 1)) view = shift(new Date(d.getFullYear(), d.getMonth(), 1), -(count() - 1));
+          if (view < first) view = new Date(first);
+          focusKey = ymd(d); if (a && !b && d > a) hover = d; render(); refocus();
+        });
+        pop.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); closePop(); } });
+        document.addEventListener('pointerdown', (e) => { if (!pop.hidden && !wrap.contains(e.target as Node)) closePop(false); });
+        window.addEventListener('resize', () => { if (!pop.hidden) render(); });
+        summary();
+      }
+
+      // enquiry form (demo)
+      $('[data-form]').addEventListener('submit', (e) => { e.preventDefault(); say('This is a demo, so nothing was sent. On a live site your host would get this enquiry.'); });
+    </script>
+
+    <style is:global>
+      @font-face { font-family: 'Gambetta'; src: url('/work/saltera/fonts/gambetta-300.woff2') format('woff2'); font-weight: 300; font-display: swap; }
+      @font-face { font-family: 'Gambetta'; src: url('/work/saltera/fonts/gambetta-300i.woff2') format('woff2'); font-weight: 300; font-style: italic; font-display: swap; }
+      @font-face { font-family: 'Gambetta'; src: url('/work/saltera/fonts/gambetta-400.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+      @font-face { font-family: 'Author'; src: url('/work/saltera/fonts/author-400.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+      @font-face { font-family: 'Author'; src: url('/work/saltera/fonts/author-500.woff2') format('woff2'); font-weight: 500; font-display: swap; }
+
+      :root {
+        --stone: #f1f2f0; --stone-2: #e6e8e5; --line: rgba(20, 35, 43, .12);
+        --ink: #14232b; --ink-2: #44545b; --mute: #5e6b70;
+        --sun: #9c4a2f; --sea: #14232b; --foam: #eef1f2;
+        --serif: 'Gambetta', Georgia, serif; --sans: 'Author', system-ui, sans-serif;
+        --gut: clamp(20px, 4vw, 64px); --strip: 36px;
+        --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      *, *::before, *::after { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      html.lenis, html.lenis body { height: auto; }
+      .lenis.lenis-smooth { scroll-behavior: auto !important; }
+      html.locked { overflow: hidden; }
+      body { margin: 0; background: var(--stone); color: var(--ink); font: 400 17px/1.6 var(--sans); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+      img { display: block; max-width: 100%; }
+      a { color: inherit; }
+      button, input, select, textarea { font: inherit; color: inherit; }
+      button { background: none; border: 0; padding: 0; cursor: pointer; }
+      h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; }
+      ul, ol { padding: 0; list-style: none; }
+      :focus-visible { outline: 2px solid var(--sun); outline-offset: 3px; }
+      .skip { position: absolute; left: 12px; top: -60px; z-index: 100; background: var(--ink); color: var(--foam); padding: 10px 14px; border-radius: 8px; }
+      .skip:focus { top: 12px; }
+      .h2 { font: 300 clamp(38px, 5vw, 80px)/1.04 var(--serif); letter-spacing: -0.025em; text-wrap: balance; }
+      em { font-style: italic; font-weight: 300; }
+      ::selection { background: #e3cdb0; color: var(--ink); }
+      html { scrollbar-color: rgba(20, 35, 43, .32) var(--stone); accent-color: var(--sun); }
+      input, textarea { caret-color: var(--sun); }
+
+      /* photo slot */
+      .pic { position: relative; overflow: hidden; background: var(--stone-2); }
+      .pic img, .pic__ph { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+      .pic__ph { display: block; background: radial-gradient(120% 80% at 30% 20%, color-mix(in oklab, var(--a) 90%, white), transparent 60%), linear-gradient(170deg, var(--a), var(--b)); }
+
+      /* concept strip + header */
+      .concept { position: relative; z-index: 60; height: var(--strip); display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 var(--gut); background: var(--ink); color: var(--foam); font-size: 13px; }
+      .concept b { font-weight: 500; }
+      .concept a { text-underline-offset: 3px; white-space: nowrap; }
+      .head { position: fixed; z-index: 50; left: 0; right: 0; top: var(--strip); height: 72px; padding: 0 var(--gut); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; color: var(--foam); transition: background .4s var(--ease), color .4s var(--ease), top .4s var(--ease), box-shadow .4s; }
+      .head.is-solid { top: 0; background: color-mix(in oklab, var(--stone) 94%, transparent); backdrop-filter: blur(10px); color: var(--ink); box-shadow: 0 1px 0 var(--line); }
+      .head__menu { justify-self: start; display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-size: 15px; }
+      .burger { display: grid; gap: 5px; width: 20px; }
+      .burger i { display: block; height: 1.5px; background: currentColor; }
+      .burger i:last-child { width: 13px; }
+      .logo { display: inline-flex; align-items: center; gap: .38em; font-family: var(--serif); font-weight: 400; letter-spacing: .01em; text-decoration: none; }
+      .logo__mark { width: 1.1em; height: auto; flex: none; fill: currentColor; margin-top: -.12em; }
+      .head__logo { font-size: 26px; line-height: 1; }
+      .menu__logo { position: absolute; top: 28px; left: 50%; transform: translateX(-50%); font-size: 26px; line-height: 1; }
+      .head__cta { justify-self: end; min-height: 40px; display: inline-flex; align-items: center; padding: 0 18px; border-radius: 2px; border: 1px solid currentColor; font-size: 15px; text-decoration: none; transition: background .15s, color .15s, border-color .15s; }
+      .head__cta:hover { background: var(--foam); color: var(--ink); border-color: var(--foam); }
+      .head.is-solid .head__cta:hover { background: var(--ink); color: var(--foam); border-color: var(--ink); }
+
+      /* menu */
+      .menu { position: fixed; inset: 0; z-index: 80; background: var(--sea); color: var(--foam); padding: 96px var(--gut) 40px; display: grid; grid-template-rows: 1fr auto; }
+      .menu[hidden] { display: none; }
+      .menu__close { position: absolute; top: 24px; left: var(--gut); min-height: 44px; font-size: 15px; }
+      .menu__nav { display: grid; align-content: center; gap: 4px; }
+      .menu__nav a { font: 300 clamp(40px, 7vw, 96px)/1.1 var(--serif); letter-spacing: -0.02em; text-decoration: none; width: fit-content; transition: color .15s; }
+      .menu__nav a:hover { color: #c9a08c; }
+      .menu__foot { color: #a9b6bb; font-size: 15px; }
+
+      /* hero */
+      .hero { position: relative; height: calc(100svh - var(--strip)); min-height: 560px; color: var(--foam); overflow: hidden; }
+      .hero__pic { position: absolute !important; inset: 0; }
+      .hero::after { content: ''; position: absolute; inset: 0; background: radial-gradient(85% 75% at 0% 100%, rgba(10, 20, 26, .72), transparent 72%), linear-gradient(180deg, rgba(10, 20, 26, .38) 0%, transparent 20%, transparent 42%, rgba(10, 20, 26, .62) 100%); pointer-events: none; }
+      .hero__text { position: absolute; z-index: 2; left: var(--gut); right: var(--gut); bottom: clamp(40px, 8vh, 88px); display: grid; gap: 20px; }
+      .hero__h { font: 300 clamp(44px, 6.4vw, 104px)/1.02 var(--serif); letter-spacing: -0.03em; max-width: 14ch; }
+      .hero__sub { max-width: 36ch; font-size: clamp(17px, 1.4vw, 20px); color: rgba(238, 241, 242, .88); }
+      .hero__scroll { position: absolute; z-index: 2; right: var(--gut); bottom: clamp(40px, 8vh, 88px); font-size: 14px; text-decoration: none; padding: 8px 0; border-bottom: 1px solid rgba(238, 241, 242, .5); }
+
+      /* intro */
+      .intro { padding: clamp(96px, 14vw, 200px) var(--gut) clamp(80px, 10vw, 160px); }
+      .intro__big { font: 300 clamp(28px, 3.3vw, 52px)/1.22 var(--serif); letter-spacing: -0.015em; max-width: 26ch; }
+      .intro__row { margin-top: clamp(64px, 9vw, 140px); display: grid; gap: 40px; }
+      .intro__pic img { object-position: 60% 50%; }
+      .intro__copy { display: grid; gap: 20px; max-width: 46ch; color: var(--ink-2); align-self: end; }
+      @media (min-width: 900px) {
+        .intro__big { margin-left: 16.6%; }
+        .intro__row { grid-template-columns: 5fr 1fr 4fr; }
+        .intro__pic { grid-column: 1; }
+        .intro__copy { grid-column: 3; padding-bottom: 8%; }
+      }
+
+      /* villas */
+      .villas { padding: clamp(40px, 6vw, 80px) 0 clamp(96px, 12vw, 180px); }
+      .villas__head { padding: 0 var(--gut); display: grid; gap: 20px; margin-bottom: clamp(32px, 4vw, 56px); }
+      .villas__lede { max-width: 44ch; color: var(--ink-2); }
+      .villas__nav { display: flex; gap: 8px; }
+      .round { width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--line); display: grid; place-items: center; transition: background .15s, border-color .15s; }
+      .round svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.5; }
+      .round:hover:not(:disabled) { background: var(--ink); color: var(--foam); border-color: var(--ink); }
+      .round:disabled { opacity: .35; cursor: default; }
+      @media (min-width: 900px) { .villas__head { grid-template-columns: 1fr 1fr auto; align-items: end; gap: 48px; } }
+      .villas__track { display: grid; grid-auto-flow: column; grid-auto-columns: min(78vw, 440px); column-gap: clamp(16px, 2vw, 28px); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 var(--gut); padding: 0 var(--gut) 8px; scrollbar-width: none; cursor: grab; }
+      .villas__track::-webkit-scrollbar { display: none; }
+      .villas__track.is-drag { cursor: grabbing; scroll-snap-type: none; user-select: none; }
+      .villa { scroll-snap-align: start; }
+      .villa__btn { display: grid; gap: 4px; width: 100%; text-align: left; }
+      .villa__btn .pic { margin-bottom: 18px; }
+      .villa__btn .pic img, .villa__btn .pic__ph { transition: transform 1s var(--ease); }
+      .villa__btn:hover .pic img, .villa__btn:hover .pic__ph { transform: scale(1.03); }
+      .villa__name { font: 300 clamp(26px, 2.2vw, 34px)/1.15 var(--serif); }
+      .villa__meta { color: var(--mute); font-size: 15px; }
+
+      /* villa sheet */
+      .sheet { width: min(1240px, calc(100vw - 24px)); max-height: calc(100svh - 24px); padding: 0; border: 0; border-radius: 4px; background: var(--stone); color: var(--ink); overscroll-behavior: contain; }
+      .sheet::backdrop { background: rgba(10, 20, 26, .6); }
+      .sheet__in { position: relative; display: grid; gap: 32px; padding: clamp(20px, 3vw, 40px); }
+      .sheet__close { position: sticky; top: 0; justify-self: end; z-index: 2; min-height: 40px; padding: 0 16px; border-radius: 2px; background: var(--stone); border: 1px solid var(--line); font-size: 15px; }
+      .sheet__pics { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      
+      .sheet__main { grid-column: 1 / -1; }
+      .sheet__text { display: grid; gap: 24px; align-content: start; }
+      .sheet__lede { font: 300 clamp(20px, 1.7vw, 26px)/1.4 var(--serif); max-width: 34ch; }
+      .facts { display: grid; border-top: 1px solid var(--line); }
+      .facts div { display: grid; grid-template-columns: 120px 1fr; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+      .facts dt { color: var(--mute); }
+      @media (min-width: 900px) {
+        .sheet__in { grid-template-columns: 7fr 5fr; gap: 48px; }
+        .sheet__close { position: absolute; top: 20px; right: 20px; }
+        .sheet__main { aspect-ratio: 4 / 3 !important; }
+        .sheet__text { padding-top: 40px; }
+      }
+
+      .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 28px; border-radius: 2px; background: var(--ink); color: var(--foam); font-size: 16px; font-weight: 500; text-decoration: none; width: fit-content; transition: background .15s, transform .12s; }
+      .btn:hover { background: var(--sun); }
+      .btn:active { transform: scale(.98); }
+
+      /* coast */
+      .coast__band { background: var(--sea); color: var(--foam); padding: clamp(96px, 13vw, 200px) var(--gut); display: grid; justify-items: center; text-align: center; gap: 28px; }
+      .coast__h { font: 300 clamp(36px, 4.8vw, 76px)/1.06 var(--serif); letter-spacing: -0.02em; }
+      .coast__band p { max-width: 52ch; color: #b9c5ca; }
+      .coast__photo { position: relative; height: clamp(560px, 92svh, 1000px); }
+      .coast__pic { position: absolute !important; inset: 0; }
+      .coast__card { position: absolute; right: var(--gut); bottom: var(--gut); max-width: 380px; padding: 28px; background: var(--stone); display: grid; gap: 10px; }
+      .coast__card h3 { font: 400 24px/1.2 var(--serif); }
+      .coast__card p { font-size: 15px; color: var(--ink-2); }
+      @media (max-width: 640px) { .coast__photo { height: auto; display: grid; } .coast__pic { position: relative !important; aspect-ratio: 4 / 5; } .coast__card { position: static; max-width: none; border-radius: 0; padding: 28px var(--gut); } }
+
+      /* experiences */
+      .exp { padding: clamp(96px, 13vw, 200px) var(--gut); }
+      .exp__h { max-width: 16ch; margin-bottom: clamp(40px, 6vw, 88px); }
+      .exp__grid { display: grid; gap: 40px; }
+      .exp__stage { display: none; }
+      .exp__list { display: grid; border-top: 1px solid var(--line); }
+      .exp__item { padding: 28px 0; border-bottom: 1px solid var(--line); display: grid; gap: 10px; outline-offset: 6px; }
+      .exp__item h3 { font: 300 clamp(26px, 2.6vw, 40px)/1.1 var(--serif); }
+      .exp__item p { color: var(--ink-2); max-width: 46ch; }
+      .exp__inline { margin-bottom: 8px; }
+      
+      @media (min-width: 900px) {
+        .exp__grid { grid-template-columns: 5fr 1fr 6fr; align-items: start; }
+        .exp__stage { display: block; position: sticky; top: 112px; grid-column: 1; aspect-ratio: 4 / 5; }
+        .exp__img { position: absolute; inset: 0; opacity: 0; transition: opacity .6s var(--ease); }
+        .exp__img .pic { height: 100%; }
+        .exp__img.is-on { opacity: 1; }
+        .exp__list { grid-column: 3; }
+        .exp__inline { display: none; }
+        .exp__item { padding: 36px 0; cursor: default; }
+        .exp__item h3, .exp__item p { transition: color .3s var(--ease); }
+        .exp__item:not(.is-on) h3 { color: var(--mute); }
+        .exp__item:not(.is-on) p { color: color-mix(in oklab, var(--mute) 75%, var(--stone)); }
+      }
+
+      /* a day here */
+      .days { background: var(--bg); color: var(--fg); padding: clamp(96px, 12vw, 180px) var(--gut); }
+      .days__in { max-width: 1320px; margin: 0 auto; display: grid; gap: clamp(40px, 5vw, 64px); }
+      .days__txt { display: grid; gap: 20px; align-content: start; }
+      .days__pics { position: relative; aspect-ratio: 4 / 3; overflow: hidden; }
+      .days__img { position: absolute; inset: 0; opacity: 0; transition: opacity 1s var(--ease); }
+      .days__img .pic { height: 100%; }
+      .days__img.is-on { opacity: 1; }
+      .days__img.is-night img { filter: brightness(.55) saturate(.8) hue-rotate(8deg); }
+      @media (max-width: 899px) { .days__pics { order: -1; } }
+      @media (min-width: 900px) { .days__in { grid-template-columns: 6fr 5fr; align-items: center; } .days__pics { aspect-ratio: 4 / 5; } }
+      .days__hint { color: color-mix(in oklab, var(--fg) 70%, var(--bg)); }
+      .days__now { margin-top: clamp(40px, 6vw, 80px); min-height: 15em; display: grid; gap: 14px; align-content: start; }
+      .days__t { font: 300 clamp(64px, 8.5vw, 136px)/1 var(--serif); letter-spacing: -0.03em; font-variant-numeric: tabular-nums lining-nums; }
+      .days__name { font: 300 clamp(26px, 2.6vw, 40px)/1.15 var(--serif); }
+      .days__text { max-width: 44ch; color: color-mix(in oklab, var(--fg) 82%, var(--bg)); }
+      .days__bar { margin-top: 24px; }
+      .days__range { -webkit-appearance: none; appearance: none; width: 100%; height: 44px; background: transparent; margin: 0; cursor: pointer; }
+      .days__range::-webkit-slider-runnable-track { height: 1.5px; background: color-mix(in oklab, var(--fg) 40%, var(--bg)); }
+      .days__range::-moz-range-track { height: 1.5px; background: color-mix(in oklab, var(--fg) 40%, var(--bg)); }
+      .days__range::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -13.25px; border-radius: 50%; background: var(--sun); border: 0; }
+      .days__range::-moz-range-thumb { width: 28px; height: 28px; border-radius: 50%; background: var(--sun); border: 0; }
+      .days__ticks { display: flex; justify-content: space-between; margin-top: 4px; }
+      .days__ticks button { font-size: 14px; color: color-mix(in oklab, var(--fg) 65%, var(--bg)); font-variant-numeric: tabular-nums; padding: 6px 0; transition: color .2s; }
+      .days__ticks li:not(:first-child):not(:last-child) { text-align: center; }
+      .days__ticks button.is-on { color: var(--fg); }
+      @media (max-width: 640px) { .days__ticks li:nth-child(even) { visibility: hidden; } }
+
+      /* inside */
+      .rooms { padding: clamp(96px, 13vw, 200px) var(--gut); }
+      .rooms__head { display: grid; gap: 20px; margin-bottom: clamp(40px, 6vw, 80px); }
+      .rooms__head p { max-width: 46ch; color: var(--ink-2); }
+      .rooms__grid { display: grid; gap: clamp(16px, 2vw, 28px); }
+      .g { display: grid; gap: 12px; }
+      
+      .g figcaption { font-size: 14px; color: var(--mute); }
+      .g--wide .pic { aspect-ratio: 3 / 2; }
+      .g--tall .pic { aspect-ratio: 4 / 5; }
+      .g--full .pic { aspect-ratio: 16 / 9; }
+      @media (min-width: 900px) {
+        .rooms__head { grid-template-columns: 1fr 1fr; align-items: end; gap: 48px; }
+        .rooms__grid { grid-template-columns: 7fr 4fr; align-items: end; }
+        .g--full { grid-column: 1 / -1; margin-top: clamp(16px, 3vw, 48px); }
+      }
+
+      /* details */
+      .kept { padding: 0 var(--gut) clamp(96px, 13vw, 200px); }
+      .kept__grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(16px, 2vw, 28px); align-items: end; }
+      @media (min-width: 900px) { .kept__grid { grid-template-columns: repeat(4, 1fr); } }
+
+      /* enquire */
+      .enq { padding: clamp(96px, 12vw, 180px) var(--gut); border-top: 1px solid var(--line); display: grid; gap: 48px; }
+      .enq__intro { display: grid; gap: 20px; align-content: start; }
+      .enq__intro > p { max-width: 42ch; color: var(--ink-2); }
+      .enq__contact { margin-top: 16px; display: grid; border-top: 1px solid var(--line); }
+      .enq__contact div { display: grid; grid-template-columns: 140px 1fr; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+      .enq__contact dt { color: var(--mute); }
+      .form { display: grid; grid-template-columns: 1fr 1fr; gap: 32px 28px; align-content: start; }
+      .f { display: grid; gap: 8px; font-size: 14px; color: var(--ink-2); }
+      .f--full { grid-column: 1 / -1; }
+      .f input, .f select, .f textarea { width: 100%; min-height: 48px; padding: 12px 0; border: 0; border-bottom: 1px solid rgba(20, 35, 43, .28); border-radius: 0; background: transparent; color: var(--ink); font-size: 18px; transition: border-color .2s, box-shadow .2s; }
+      .f select { appearance: none; -webkit-appearance: none; padding-right: 28px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2314232b' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") right 2px center / 18px no-repeat; cursor: pointer; }
+      .f input::placeholder, .f textarea::placeholder { color: var(--mute); }
+      .f textarea { resize: vertical; }
+      .f input:hover, .f select:hover, .f textarea:hover { border-color: rgba(20, 35, 43, .4); }
+      .f input:focus, .f select:focus, .f textarea:focus { outline: none; border-color: var(--ink); box-shadow: 0 1px 0 var(--ink); }
+      .form__end { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; margin-top: 8px; }
+      .form__note { font-size: 14px; color: var(--mute); }
+      @media (min-width: 900px) { .enq { grid-template-columns: 5fr 1fr 6fr; } .form { grid-column: 3; } }
+
+      /* stay dates picker */
+      .dp { position: relative; }
+      .dp__field { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 48px; padding: 12px 0; border: 0; border-bottom: 1px solid rgba(20, 35, 43, .28); border-radius: 0; background: transparent; color: var(--ink); font-size: 18px; text-align: left; transition: border-color .15s, box-shadow .15s; }
+      .dp__field:hover { border-color: rgba(20, 35, 43, .4); }
+      .dp__field[aria-expanded='true'] { border-color: var(--ink); box-shadow: 0 1px 0 var(--ink); }
+      .dp__value.is-empty { color: var(--mute); }
+      .vs { position: relative; }
+      .vs__chev { transition: transform .3s var(--ease); }
+      [data-vs-open][aria-expanded='true'] .vs__chev { transform: rotate(180deg); }
+      .vs__list { position: absolute; z-index: 20; top: calc(100% + 8px); left: 0; right: 0; margin: 0; padding: 6px; border-radius: 4px; background: #fbfbfa; border: 1px solid var(--line); box-shadow: 0 1px 2px rgba(20, 35, 43, .05), 0 16px 40px rgba(20, 35, 43, .12); outline: none; animation: vs-in .28s var(--ease); }
+      .vs__list[hidden] { display: none; }
+      .vs__opt { position: relative; display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 14px 16px 14px 34px; border-radius: 2px; cursor: pointer; color: var(--ink); }
+      .vs__opt b { font: 300 22px/1.2 var(--serif); letter-spacing: -0.01em; }
+      .vs__opt small { font-size: 14px; color: var(--mute); text-align: right; }
+      .vs__opt.is-active { background: var(--stone-2); }
+      .vs__opt[aria-selected='true']::before { content: ''; position: absolute; left: 14px; top: 50%; width: 7px; height: 7px; margin-top: -3px; border-radius: 50%; background: var(--sun); }
+      .vs__list:focus-visible .vs__opt.is-active { box-shadow: inset 0 0 0 1px var(--ink); }
+      @keyframes vs-in { from { opacity: 0; transform: translateY(-4px); } }
+      @media (prefers-reduced-motion: reduce) { .vs__list { animation: none; } }
+      .dp__field svg, .dp__nav svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
+      .dp__pop { position: absolute; z-index: 20; top: calc(100% + 8px); left: 0; width: max-content; max-width: calc(100vw - 2 * var(--gut)); padding: 20px 24px 16px; border-radius: 12px; background: #fbfbfa; border: 1px solid var(--line); box-shadow: 0 1px 2px rgba(20, 35, 43, .05), 0 16px 40px rgba(20, 35, 43, .12); color: var(--ink); }
+      .dp__pop[hidden] { display: none; }
+      .dp__top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+      .dp__hint { font-size: 14px; color: var(--ink-2); text-align: center; }
+      .dp__nav { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; transition: background .15s; }
+      .dp__nav:hover:not(:disabled) { background: var(--stone-2); }
+      .dp__nav:disabled { opacity: .3; cursor: default; }
+      .dp__months { display: flex; gap: 40px; }
+      .dp__month { width: 308px; }
+      .dp__mname { font: 400 22px/1.2 var(--serif); text-align: center; margin-bottom: 12px; }
+      .dp__grid { display: grid; gap: 2px 0; }
+      .dp__row { display: grid; grid-template-columns: repeat(7, 44px); }
+      .dp__wd span { height: 28px; display: grid; place-items: center; font-size: 12px; color: var(--mute); }
+      .dp__cell { position: relative; height: 44px; display: grid; place-items: center; }
+      .dp__cell button { position: relative; z-index: 1; width: 40px; height: 40px; border-radius: 50%; font-size: 15px; font-variant-numeric: tabular-nums; transition: background .12s, color .12s; }
+      .dp__cell button:hover:not(:disabled) { background: var(--stone-2); }
+      .dp__cell button:disabled { color: rgba(20, 35, 43, .28); cursor: default; }
+      .dp__cell.is-today button:not(:disabled)::after { content: ''; position: absolute; left: 50%; bottom: 6px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--sun); }
+      .dp__cell.is-in::before, .dp__cell.is-start.is-ranged::before, .dp__cell.is-end::before { content: ''; position: absolute; top: 2px; bottom: 2px; left: 0; right: 0; background: #e2e6e4; }
+      .dp__cell.is-start.is-ranged::before { left: 50%; }
+      .dp__cell.is-end::before { right: 50%; }
+      .dp__cell.is-start.is-end::before, .dp__cell.is-end.is-rowstart::before, .dp__cell.is-start.is-rowend::before { display: none; }
+      .dp__cell.is-in.is-rowstart::before { border-radius: 20px 0 0 20px; left: 2px; }
+      .dp__cell.is-in.is-rowend::before { border-radius: 0 20px 20px 0; right: 2px; }
+      .dp__cell.is-start button, .dp__cell.is-end:not(.is-preview) button { background: var(--ink); color: var(--foam); }
+      .dp__cell.is-end.is-preview button { box-shadow: inset 0 0 0 1.5px var(--ink); }
+      .dp__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin-top: 12px; padding-top: 14px; border-top: 1px solid var(--line); }
+      .dp__sum { font-size: 14px; color: var(--ink-2); max-width: 40ch; }
+      .dp__acts { display: flex; align-items: center; gap: 8px; }
+      .dp__clear { min-height: 40px; padding: 0 12px; border-radius: 8px; font-size: 15px; color: var(--ink-2); transition: background .15s; }
+      .dp__clear:hover { background: var(--stone-2); }
+      .btn--s { min-height: 40px; padding: 0 18px; font-size: 15px; }
+      @media (max-width: 759px) {
+        .dp__pop { position: fixed; top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; max-width: none; padding: 16px; max-height: calc(100svh - 16px); overflow: auto; }
+        .dp__months { justify-content: center; }
+        .dp__month { width: 100%; max-width: 336px; }
+        .dp__row { grid-template-columns: repeat(7, 1fr); }
+        .dp__cell button { width: 40px; height: 40px; }
+      }
+      @media (min-width: 900px) { .enq .dp__pop { left: auto; right: 0; } }
+
+      /* footer */
+      .foot { background: var(--sea); color: var(--foam); padding: clamp(64px, 9vw, 120px) var(--gut) 32px; overflow: hidden; }
+      .foot__word { font: 300 clamp(72px, 17vw, 300px)/.85 var(--serif); letter-spacing: -0.04em; gap: .3em; }
+      .foot__word .logo__mark { width: .9em; margin-top: -.08em; }
+      .foot__row { margin-top: clamp(40px, 6vw, 80px); padding-top: 24px; border-top: 1px solid rgba(238, 241, 242, .16); display: grid; gap: 12px; font-size: 14px; color: #a9b6bb; }
+      .foot__row a { color: var(--foam); }
+      .foot__up { justify-self: start; }
+      @media (min-width: 900px) { .foot__row { grid-template-columns: 1fr 1.4fr auto; gap: 32px; } }
+
+      .toast { position: fixed; z-index: 90; left: 50%; bottom: 24px; transform: translate(-50%, 20px); max-width: calc(100vw - 32px); padding: 14px 18px; border-radius: 8px; background: var(--ink); color: var(--foam); font-size: 15px; opacity: 0; pointer-events: none; transition: opacity .25s var(--ease), transform .35s var(--ease); }
+      .toast.is-on { opacity: 1; transform: translate(-50%, 0); }
+
+      @media (max-width: 640px) {
+        body { font-size: 16px; }
+        .concept { font-size: 12px; }
+        .head { height: 60px; }
+        .head__logo { font-size: 22px; }
+        .head__cta { padding: 0 14px; }
+        .hero__scroll { display: none; }
+        .hero__pic img { object-position: 70% 50%; }
+        .form { grid-template-columns: 1fr; }
+        .f { grid-column: 1 / -1; }
+        .facts div, .enq__contact div { grid-template-columns: 110px 1fr; }
+        .days__now { min-height: 12.5em; margin-top: 32px; }
+      }
+      @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; } }
+    </style>
+  </body>
+</html>

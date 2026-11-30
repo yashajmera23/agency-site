@@ -1,0 +1,1191 @@
+---
+// ORREL: a made-up architecture studio in Porto. Concept site by Next Monday.
+// The home is a building drawn in ink lines that you walk through, one project per room.
+import { existsSync } from 'node:fs';
+import Pic from '../../components/orrel/Pic.astro';
+
+type Plan = {
+  outer: number[]; walls?: number[][]; gaps?: number[][]; wins?: number[][]; rects?: number[][]; circles?: number[][];
+  dashed?: number[][]; swings?: number[][]; labels?: [number, number, string][]; h: [number, number, number, string]; v: [number, number, number, string];
+};
+
+const projects: {
+  k: string; name: string; type: string; place: string; year: number; size: string; status: string; client: string;
+  line: string; text: string[]; tint: string; frame: string; photos: [string, string, string][]; plan: Plan; scale: string;
+}[] = [
+  {
+    k: 'ribeira', name: 'Casa Ribeira', type: 'House', place: 'Douro valley', year: 2025, size: '240 m²', status: 'Built', client: 'A family of four',
+    line: 'A low house of concrete and granite, set into an old vineyard terrace above the river.',
+    text: [
+      'The site was a narrow terrace held up by a granite wall two hundred years old. We kept the wall and pushed the house into the slope behind it, so from the river you see the old stone and one long window, nothing else.',
+      'Inside, the ceilings are concrete cast against rough boards, the floors are oak, and every room looks down the valley. A stair of solid concrete climbs to a skylight and a roof terrace among the olive trees.',
+    ],
+    tint: '#c9ccc6', frame: 'ribeira-out', scale: '1:200',
+    photos: [
+      ['ribeira-out', 'A low concrete and granite house set into a terraced slope above a wide river valley, with a long horizontal window and mist on the hills', '16 / 9'],
+      ['ribeira-in', 'A living room with a board-marked concrete ceiling and a deep window seat framing the river', '4 / 5'],
+      ['ribeira-stair', 'A sculptural concrete stair rising toward a skylight between lime plaster walls', '4 / 5'],
+    ],
+    plan: {
+      outer: [40, 40, 330, 150], walls: [[160, 40, 160, 190], [270, 40, 270, 130]],
+      gaps: [[160, 148, 160, 180], [270, 96, 270, 126], [300, 40, 336, 40]], wins: [[60, 190, 250, 190]],
+      rects: [[282, 142, 78, 40]], dashed: [[290, 142, 290, 182], [300, 142, 300, 182], [310, 142, 310, 182], [320, 142, 320, 182], [330, 142, 330, 182], [340, 142, 340, 182], [350, 142, 350, 182]],
+      swings: [[160, 148, 30, 0], [300, 40, 34, 0]], labels: [[60, 118, 'Living'], [178, 92, 'Kitchen'], [284, 104, 'Bedroom']],
+      h: [40, 370, 222, '24 400'], v: [40, 190, 18, '9 200'],
+    },
+  },
+  {
+    k: 'store', name: 'The Salt Store', type: 'Library', place: 'Aveiro estuary', year: 2024, size: '1,100 m²', status: 'Built', client: 'The town council',
+    line: 'A public library inside a 19th-century salt warehouse, under its original timber roof.',
+    text: [
+      'For a hundred years the building held salt from the pans outside. We cleaned the stone, repaired the timber trusses one by one and left the white salt marks on the lower walls.',
+      'The new work is all pale timber: shelves that stand clear of the old walls, long oak tables and two tall doors that fold open to the water in summer.',
+    ],
+    tint: '#d4d1c8', frame: 'store-out', scale: '1:400',
+    photos: [
+      ['store-out', 'A long whitewashed stone salt warehouse by an estuary, turned into a library, with tall new timber doors open', '16 / 9'],
+      ['store-in', 'A reading hall under old timber roof trusses, with long oak tables and pale timber shelving', '16 / 9'],
+      ['store-detail', 'A new pale timber shelf meeting the rough old whitewashed stone wall, with a brass reading lamp', '4 / 5'],
+    ],
+    plan: {
+      outer: [30, 50, 340, 150], gaps: [[170, 200, 230, 200], [30, 112, 30, 140]],
+      rects: [[42, 60, 316, 10], [86, 104, 96, 16], [218, 104, 96, 16], [86, 146, 96, 16], [218, 146, 96, 16]],
+      dashed: [[98, 50, 98, 200], [166, 50, 166, 200], [234, 50, 234, 200], [302, 50, 302, 200]],
+      swings: [[170, 200, 30, 270], [230, 200, 30, 180]], labels: [[42, 186, 'Reading hall']],
+      h: [30, 370, 232, '42 000'], v: [50, 200, 12, '16 400'],
+    },
+  },
+  {
+    k: 'cellar', name: 'Socalco cellar', type: 'Winery', place: 'Douro valley', year: 2023, size: '680 m²', status: 'Built', client: 'A small wine estate',
+    line: 'A wine cellar dug into a vineyard hillside, lit by one slot of daylight.',
+    text: [
+      'From the road you see a single concrete opening in the terraces, and vines growing over the roof. Everything else is underground, where the temperature stays the same all year without a machine.',
+      'The barrel hall is one long concrete vault. A narrow slot along its top lets in a line of daylight that moves across the floor as the day goes on.',
+    ],
+    tint: '#c3c1b9', frame: 'cellar-out', scale: '1:300',
+    photos: [
+      ['cellar-out', 'A concrete entrance cut into a vineyard hillside, a single deep opening with terraces of vines all around', '16 / 9'],
+      ['cellar-in', 'An underground wine cellar with a concrete barrel vault and rows of oak barrels, one slot of daylight falling on the floor', '4 / 5'],
+    ],
+    plan: {
+      outer: [80, 70, 290, 110], walls: [[280, 70, 280, 180], [20, 108, 80, 108], [20, 142, 80, 142]],
+      gaps: [[80, 110, 80, 140], [280, 110, 280, 140]],
+      circles: [100, 122, 144, 166, 188, 210, 232, 254].flatMap((x) => [[x, 86, 8], [x, 164, 8]]),
+      dashed: [[96, 125, 266, 125]], labels: [[100, 132, 'Barrel hall'], [292, 132, 'Tasting']],
+      h: [20, 370, 222, '38 000'], v: [70, 180, 12, '11 000'],
+    },
+  },
+  {
+    k: 'baths', name: 'Pedra Alta sea baths', type: 'Public baths', place: 'Atlantic coast', year: 2022, size: '420 m²', status: 'Built', client: 'The parish',
+    line: 'A sea pool on the rocks with a low concrete pavilion, open every summer since 2022.',
+    text: [
+      'The tide fills the pool twice a day. We placed it where the rocks already made a basin, so the new concrete wall is short and the sea does most of the work.',
+      'The pavilion holds the changing rooms, showers and a small café. It is low enough to see over from the road, and its slatted timber cabins smell of salt by August.',
+    ],
+    tint: '#c6cccb', frame: 'baths-out', scale: '1:300',
+    photos: [
+      ['baths-out', 'A public sea pool on Atlantic rocks with a low concrete pavilion and waves breaking beyond the pool wall', '16 / 9'],
+      ['baths-in', 'Changing cabins of slatted timber, a concrete bench and a narrow window framing the sea', '4 / 5'],
+    ],
+    plan: {
+      outer: [40, 30, 320, 64], walls: [[150, 30, 150, 94], [260, 30, 260, 94]],
+      gaps: [[180, 94, 230, 94], [150, 52, 150, 74], [260, 52, 260, 74]],
+      rects: [[60, 122, 280, 92], [66, 128, 268, 80]], dashed: [[58, 30, 58, 58], [76, 30, 76, 58], [94, 30, 94, 58], [112, 30, 112, 58], [130, 30, 130, 58]],
+      labels: [[50, 84, 'Changing'], [166, 84, 'Showers'], [272, 84, 'Café'], [150, 172, 'Sea pool']],
+      h: [60, 340, 238, '25 000'], v: [30, 94, 18, '5 800'],
+    },
+  },
+  {
+    k: 'flats', name: 'Rua Nova flats', type: 'Housing', place: 'Porto', year: 2026, size: '1,650 m²', status: 'On site', client: 'A housing cooperative',
+    line: 'Fourteen flats around a shared courtyard and an old plane tree, on a narrow street in the city.',
+    text: [
+      'The plot was a car park behind a row of tiled houses, with one plane tree in the middle. We built around the tree. Every flat opens onto the courtyard by a wide gallery that works as a front porch.',
+      'On the street side the block is lime-washed, with deep window reveals that keep the sun off in summer. Building started in spring and the first families move in next year.',
+    ],
+    tint: '#cfccc4', frame: 'flats-court', scale: '1:400',
+    photos: [
+      ['flats-court', 'The shared courtyard behind the flats, a big plane tree, open galleries with plants and washing on a line', '16 / 9'],
+      ['flats-out', 'A five-storey block of flats on a narrow Porto street, lime-washed with deep window reveals and slim balconies', '4 / 5'],
+    ],
+    plan: {
+      outer: [40, 30, 320, 190],
+      walls: [[140, 80, 260, 80], [140, 170, 260, 170], [140, 80, 140, 170], [260, 80, 260, 170], [40, 80, 140, 80], [260, 80, 360, 80], [40, 170, 140, 170], [260, 170, 360, 170], [140, 30, 140, 80], [260, 30, 260, 80], [140, 170, 140, 220], [260, 170, 260, 220]],
+      gaps: [[184, 220, 216, 220], [184, 170, 216, 170]], circles: [[200, 118, 26], [200, 118, 2]],
+      labels: [[54, 60, 'Flat'], [274, 60, 'Flat'], [54, 130, 'Flat'], [274, 130, 'Flat'], [54, 200, 'Flat'], [274, 200, 'Flat'], [164, 160, 'Courtyard']],
+      h: [40, 360, 244, '28 600'], v: [30, 220, 16, '19 000'],
+    },
+  },
+];
+
+const planSvg = (s: Plan) => {
+  const [x, y, w, h] = s.outer; let o = '';
+  o += `<rect class="pw" x="${x}" y="${y}" width="${w}" height="${h}"/>`;
+  (s.walls ?? []).forEach(([a, b, c, d]) => (o += `<line class="pw2" x1="${a}" y1="${b}" x2="${c}" y2="${d}"/>`));
+  (s.gaps ?? []).forEach(([a, b, c, d]) => (o += `<line class="gap" x1="${a}" y1="${b}" x2="${c}" y2="${d}"/>`));
+  (s.wins ?? []).forEach(([a, b, c, d]) => (o += `<line class="gap" x1="${a}" y1="${b}" x2="${c}" y2="${d}"/><line class="pf" x1="${a}" y1="${b - 2.5}" x2="${c}" y2="${d - 2.5}"/><line class="pf" x1="${a}" y1="${b + 2.5}" x2="${c}" y2="${d + 2.5}"/>`));
+  (s.rects ?? []).forEach(([a, b, c, d]) => (o += `<rect class="pf" x="${a}" y="${b}" width="${c}" height="${d}"/>`));
+  (s.circles ?? []).forEach(([a, b, r]) => (o += `<circle class="pf" cx="${a}" cy="${b}" r="${r}"/>`));
+  (s.dashed ?? []).forEach(([a, b, c, d]) => (o += `<line class="pd" x1="${a}" y1="${b}" x2="${c}" y2="${d}"/>`));
+  (s.swings ?? []).forEach(([a, b, r, rot]) => (o += `<path class="ps" transform="rotate(${rot} ${a} ${b})" d="M${a} ${b}h${r}A${r} ${r} 0 0 1 ${a} ${b + r}"/>`));
+  (s.labels ?? []).forEach(([a, b, t]) => (o += `<text class="pl" x="${a}" y="${b}">${t}</text>`));
+  const [h0, h1, hy, ht] = s.h, [v0, v1, vx, vt] = s.v;
+  o += `<g class="dim"><line x1="${h0}" y1="${hy}" x2="${h1}" y2="${hy}"/><line x1="${h0 - 4}" y1="${hy + 4}" x2="${h0 + 4}" y2="${hy - 4}"/><line x1="${h1 - 4}" y1="${hy + 4}" x2="${h1 + 4}" y2="${hy - 4}"/><text x="${(h0 + h1) / 2}" y="${hy - 6}" text-anchor="middle">${ht}</text>`;
+  o += `<line x1="${vx}" y1="${v0}" x2="${vx}" y2="${v1}"/><line x1="${vx - 4}" y1="${v0 + 4}" x2="${vx + 4}" y2="${v0 - 4}"/><line x1="${vx - 4}" y1="${v1 + 4}" x2="${vx + 4}" y2="${v1 - 4}"/><text transform="translate(${vx - 5} ${(v0 + v1) / 2}) rotate(-90)" text-anchor="middle">${vt}</text></g>`;
+  return o;
+};
+
+// How we work: the booklet. Spread k = picture on the left, words on the right.
+const steps = [
+  { img: 'studio-people', alt: 'Two architects seen from behind at a wall pinned with a large floor plan, one pointing with a pencil', name: 'We listen first', text: 'Before any drawing, we spend a day on the site and an afternoon at your table. How you live, what you keep, where the light falls at seven in the morning.' },
+  { img: 'sketch', alt: 'A pencil sketch of a floor plan on yellow tracing paper laid over a printed plan', name: 'We draw by hand', text: 'The first ideas are pencil on tracing paper, many of them, laid one over the other. We bring you three, and say which one we would build.' },
+  { img: 'model', alt: 'A white card model of a house on a cutting mat with a scalpel and a steel ruler', name: 'We build models', text: 'A card model on the table answers questions that drawings hide. You can lift the roof off, look in at eye level and see the morning sun with a desk lamp.' },
+  { img: 'studio-desk', alt: 'A long studio table covered with white card models and rolled drawings under tall windows', name: 'We draw it properly', text: 'Then the full set: plans for the permit, drawings the builders price from, and every detail down to the door handles. One architect stays with you from start to finish.' },
+  { img: 'ribeira-stair', alt: 'A concrete stair rising toward a skylight in a finished house', name: 'We stay until the keys', text: 'We are on site every week while it is built, and we answer the builder’s questions the same day. The project ends when you move in, not when the drawings do.' },
+];
+
+const archive = [
+  { name: 'House on the Lima', type: 'House', place: 'Ponte de Lima', year: 2026, status: 'In design' },
+  { name: 'Market hall roof', type: 'Public', place: 'Braga', year: 2025, status: 'Competition' },
+  { name: 'Two flats on Rua Escura', type: 'Housing', place: 'Porto', year: 2025, status: 'On site' },
+  { name: 'Granite chapel', type: 'Renovation', place: 'Amarante', year: 2024, status: 'Built' },
+  { name: 'Ferry waiting room', type: 'Public', place: 'Vila Nova de Gaia', year: 2024, status: 'Built' },
+  { name: 'A workshop for a potter', type: 'House', place: 'Viana do Castelo', year: 2023, status: 'Built' },
+  { name: 'School canteen', type: 'Public', place: 'Matosinhos', year: 2023, status: 'Competition' },
+  { name: 'Courtyard house', type: 'House', place: 'Guimarães', year: 2022, status: 'Built' },
+  { name: 'A bookshop', type: 'Interior', place: 'Porto', year: 2022, status: 'Built' },
+  { name: 'Three cabins in the hills', type: 'House', place: 'Gerês', year: 2021, status: 'Built' },
+  { name: 'The fishermen’s store', type: 'Renovation', place: 'Póvoa de Varzim', year: 2021, status: 'Built' },
+  { name: 'Tram stop shelters', type: 'Public', place: 'Porto', year: 2020, status: 'Competition' },
+  { name: 'Our own studio', type: 'Renovation', place: 'Porto', year: 2019, status: 'Built' },
+];
+
+const has = (n: string) => existsSync(`public/work/orrel/img/${n}.webp`);
+const walkData = projects.map((p) => ({ tint: p.tint, img: has(p.frame) ? `/work/orrel/img/${p.frame}.webp` : null }));
+
+// The menu: a floor plan, each room a section of the page.
+const rooms = [
+  { href: '#top', name: 'The walk', x: 20, y: 20, w: 300, h: 220, m: '7.50 × 5.50' },
+  { href: '#index', name: 'Projects', x: 320, y: 20, w: 180, h: 220, m: '4.50 × 5.50' },
+  { href: '#method', name: 'How we work', x: 20, y: 240, w: 200, h: 200, m: '5.00 × 5.00' },
+  { href: '#archive', name: 'Archive', x: 220, y: 240, w: 280, h: 200, m: '7.00 × 5.00' },
+  { href: '#studio', name: 'Studio', x: 20, y: 440, w: 280, h: 180, m: '7.00 × 4.50' },
+  { href: '#contact', name: 'Start a project', x: 300, y: 440, w: 200, h: 180, m: '5.00 × 4.50' },
+];
+const ARROW = '<path d="M5 12h14M13 6l6 6-6 6"/>';
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Orrel, a concept architecture studio site by Next Monday</title>
+    <meta name="description" content="A concept website for a made-up architecture studio in Porto, designed and built by Next Monday to show what we make for architects. Walk through a line-drawn building, one project per room." />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="canonical" href="https://bynextmonday.com/work/orrel/" />
+    <meta name="theme-color" content="#e7e6e2" />
+    <link rel="icon" type="image/svg+xml" href="/work/orrel/favicon.svg" />
+    <link rel="preload" href="/work/orrel/fonts/switzer-300.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/work/orrel/fonts/switzer-400.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/work/orrel/fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin />
+    <script is:inline>
+      (function () {
+        var d = document.documentElement; d.classList.add('js');
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('calm', 'flat');
+        try { var c = document.createElement('canvas'); if (!(c.getContext('webgl2') || c.getContext('webgl'))) d.classList.add('flat'); } catch (e) { d.classList.add('flat'); }
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#index">Skip to the projects</a>
+
+    <div class="concept" role="note">
+      <span><b>Concept site.</b><span class="concept__long"> Orrel is a made-up architecture studio.</span></span>
+      <a href="/#work">Made by Next Monday</a>
+    </div>
+
+    <header class="head">
+      <a class="word" href="#top" aria-label="Orrel, back to the top">Orrel</a>
+      <nav class="head__nav" aria-label="Main">
+        <a href="#index">Projects</a>
+        <a href="#method">How we work</a>
+        <a href="#contact">Start a project</a>
+      </nav>
+      <button class="head__plan" type="button" aria-expanded="false" aria-controls="menu" data-menu-open>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 3.5h17v17h-17zM3.5 12h8M11.5 3.5V9M11.5 15v5.5M16 12h4.5" /></svg>
+        <span>Plan</span>
+      </button>
+    </header>
+
+    <div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Plan of the site" hidden data-menu>
+      <div class="menu__in">
+        <div class="menu__side">
+          <p class="word" aria-hidden="true">Orrel</p>
+          <p class="menu__note">Every room is a part of this site. Pick one to walk to it.</p>
+          <p class="menu__addr mono">Porto, Portugal<br />A made-up studio, drawn by Next Monday</p>
+          <button class="btn" type="button" data-menu-close>Close the plan</button>
+        </div>
+        <nav class="menu__plan" aria-label="Sections">
+          <svg viewBox="-20 -24 560 690" role="presentation">
+            <g class="mp__dim" aria-hidden="true"><line x1="20" y1="-6" x2="500" y2="-6" /><line x1="16" y1="-2" x2="24" y2="-10" /><line x1="496" y1="-2" x2="504" y2="-10" /><text x="260" y="-12" text-anchor="middle">12 000</text></g>
+            {rooms.map((r) => (
+              <a href={r.href} class="mp__room" data-room={r.href}>
+                <rect class="mp__fill" x={r.x} y={r.y} width={r.w} height={r.h} />
+                <text class="mp__name" x={r.x + 20} y={r.y + 38}>{r.name}</text>
+                <text class="mp__m" x={r.x + 20} y={r.y + r.h - 18}>{r.m}</text>
+              </a>
+            ))}
+            <g class="mp__walls" aria-hidden="true">
+              <rect x="20" y="20" width="480" height="600" class="mp__outer" />
+              <line x1="320" y1="20" x2="320" y2="90" /><line x1="320" y1="140" x2="320" y2="240" />
+              <line x1="20" y1="240" x2="120" y2="240" /><line x1="170" y1="240" x2="380" y2="240" /><line x1="430" y1="240" x2="500" y2="240" />
+              <line x1="220" y1="240" x2="220" y2="300" /><line x1="220" y1="350" x2="220" y2="440" />
+              <line x1="20" y1="440" x2="230" y2="440" /><line x1="280" y1="440" x2="500" y2="440" />
+              <line x1="300" y1="440" x2="300" y2="500" /><line x1="300" y1="550" x2="300" y2="620" />
+              <line class="mp__gapline" x1="380" y1="620" x2="440" y2="620" />
+              <path class="mp__swing" d="M320 90a50 50 0 0 1 50 50M120 240a50 50 0 0 1 50 -50M380 240a50 50 0 0 0 50 50M220 300a50 50 0 0 1 50 50M230 440a50 50 0 0 1 50 50M300 500a50 50 0 0 1 50 50" />
+              <path class="mp__in" d="M410 664v-34M402 638l8-8 8 8" />
+              <text class="mp__m" x="426" y="660">Way in</text>
+            </g>
+          </svg>
+        </nav>
+      </div>
+    </div>
+
+    <main id="top">
+      <!-- The walk: a building in ink lines, one project per room -->
+      <section class="walk" id="walk" aria-label="Walk through five projects" data-walk>
+        <div class="walk__stage" data-stage>
+          <canvas class="walk__gl" data-gl aria-hidden="true"></canvas>
+          <div class="walk__labels" aria-hidden="true" data-labels>
+            {projects.map((p) => <span class="cap" data-cap>{p.name}, {p.place}, {p.year}</span>)}
+            {projects.map(() => <span class="dimlbl" data-dim>9 000</span>)}
+          </div>
+
+          <div class="walk__intro is-on" data-intro>
+            <h1 class="walk__h">Orrel is an architecture studio in&nbsp;Porto.</h1>
+            <p class="walk__sub">We work on buildings that already have a life, and on new ones that should feel as if they always did. Walk through five of them.</p>
+            <div class="walk__acts">
+              <button type="button" class="btn" data-go="1">Walk in <svg viewBox="0 0 24 24" aria-hidden="true" set:html={ARROW} /></button>
+              <a class="btn btn--line" href="#index">See it in 2D</a>
+            </div>
+            <div class="walk__flatpic"><Pic n="studio-desk" alt="The Orrel studio: a long table covered with white card models and rolled drawings under tall windows" ratio="16 / 9" eager /></div>
+          </div>
+
+          {projects.map((p, i) => (
+            <div class="walk__card" data-card={i} aria-hidden="true">
+              <p class="walk__meta mono">{p.type}, {p.place}, {p.year}</p>
+              <h2 class="walk__name">{p.name}</h2>
+              <p class="walk__line">{p.line}</p>
+              <button type="button" class="btn" data-open={p.k} tabindex="-1">Open the project <svg viewBox="0 0 24 24" aria-hidden="true" set:html={ARROW} /></button>
+            </div>
+          ))}
+
+          <div class="walk__foot">
+            <button type="button" class="walk__keys" data-keys aria-describedby="walk-help">
+              <span class="mono" id="walk-help">Scroll or use the arrow keys to walk. Drag to look around, click a photo to open it.</span>
+            </button>
+            <ol class="mini" aria-label="Rooms">
+              <li><button type="button" class="mini__out" data-go="0" aria-label="Back outside"></button></li>
+              {projects.map((p, i) => <li><button type="button" class="mini__room" data-go={i + 1} aria-label={`Walk to ${p.name}`} title={p.name}></button></li>)}
+              <span class="mini__dot" data-dot aria-hidden="true"></span>
+            </ol>
+            <a class="walk__2d mono" href="#index">See it in 2D</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- The same five projects, flat -->
+      <section class="index" id="index" aria-labelledby="index-h">
+        <div class="index__head">
+          <h2 class="h2" id="index-h">Five buildings</h2>
+          <p class="lede">A house, a library, a wine cellar, sea baths and a block of flats. All in the north of Portugal, all drawn in the same room in Porto.</p>
+        </div>
+        <ol class="rows" data-rows>
+          {projects.map((p, i) => (
+            <li>
+              <button type="button" class="row" data-open={p.k} data-row={i}>
+                <span class="row__name">{p.name}</span>
+                <span class="row__type">{p.type}</span>
+                <span class="row__place">{p.place}</span>
+                <span class="row__year mono">{p.year}</span>
+                <span class="row__go" aria-hidden="true"><svg viewBox="0 0 24 24" set:html={ARROW} /></span>
+                <Pic n={p.frame} alt="" ratio="16 / 9" cls="row__pic" />
+              </button>
+            </li>
+          ))}
+        </ol>
+        <div class="peek" aria-hidden="true" data-peek>
+          {projects.map((p) => <Pic n={p.frame} alt="" ratio="4 / 3" cls="peek__pic" />)}
+        </div>
+      </section>
+
+      <!-- How we work: a booklet you can page through -->
+      <section class="method" id="method" aria-labelledby="method-h">
+        <div class="method__head">
+          <h2 class="h2" id="method-h">How we work</h2>
+          <p class="lede">Five steps, from the first visit to the day you get the keys. <span class="fine-pointer">Drag the corner of the page to turn it.</span></p>
+        </div>
+        <div class="book" data-book>
+          <span class="book__cast" aria-hidden="true"></span>
+          <div class="book__base book__base--l"><figure class="pg pg--img"><Pic n={steps[0].img} alt={steps[0].alt} /><figcaption class="mono">{steps[0].name}</figcaption></figure></div>
+          <div class="book__base book__base--r">
+            <div class="pg pg--txt"><p class="pg__n mono">Step 5 of 5</p><h3 class="pg__h">{steps[4].name}</h3><p class="pg__p">{steps[4].text}</p><p class="pg__f mono">Orrel, how we work</p></div>
+          </div>
+          {steps.slice(0, 4).map((s, i) => (
+            <div class="leaf" data-leaf={i} style={`--z:${10 - i}`}>
+              <div class="leaf__f">
+                <div class="pg pg--txt"><p class="pg__n mono">Step {i + 1} of 5</p><h3 class="pg__h">{s.name}</h3><p class="pg__p">{s.text}</p><p class="pg__f mono">Orrel, how we work</p></div>
+                <span class="peel" aria-hidden="true"></span>
+                <span class="shade" aria-hidden="true"></span>
+              </div>
+              <div class="leaf__b">
+                <figure class="pg pg--img"><Pic n={steps[i + 1].img} alt={steps[i + 1].alt} /><figcaption class="mono">{steps[i + 1].name}</figcaption></figure>
+                <span class="shade" aria-hidden="true"></span>
+              </div>
+            </div>
+          ))}
+        </div>
+        <div class="book__nav">
+          <button type="button" class="round" data-book-prev aria-label="Previous page" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6" /></svg></button>
+          <span class="mono" data-book-count aria-live="polite">Step 1 of 5</span>
+          <button type="button" class="round" data-book-next aria-label="Next page"><svg viewBox="0 0 24 24" aria-hidden="true" set:html={ARROW} /></button>
+        </div>
+        <ol class="steps" aria-label="The five steps">
+          {steps.map((s, i) => (
+            <li class="step">
+              <Pic n={s.img} alt={s.alt} ratio="4 / 5" />
+              <p class="pg__n mono">Step {i + 1} of 5</p>
+              <h3 class="pg__h">{s.name}</h3>
+              <p class="pg__p">{s.text}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <!-- Archive -->
+      <section class="archive" id="archive" aria-labelledby="archive-h">
+        <div class="archive__head">
+          <h2 class="h2" id="archive-h">Archive</h2>
+          <p class="lede">Smaller work, competitions and projects still on the drawing board.</p>
+          <div class="sort" role="group" aria-label="Sort the archive">
+            <span class="mono">Sort by</span>
+            <button type="button" aria-pressed="true" data-sort="year">Year</button>
+            <button type="button" aria-pressed="false" data-sort="type">Type</button>
+            <button type="button" aria-pressed="false" data-sort="name">Name</button>
+          </div>
+        </div>
+        <div class="arc" role="table" aria-label="Archive of projects">
+          <div class="arc__row arc__row--head mono" role="row">
+            <span role="columnheader">Project</span><span role="columnheader">Type</span><span role="columnheader">Place</span><span role="columnheader">Status</span><span role="columnheader">Year</span>
+          </div>
+          <div role="rowgroup" data-arc>
+            {archive.map((a) => (
+              <div class="arc__row" role="row" data-name={a.name} data-type={a.type} data-year={a.year}>
+                <span role="cell" class="arc__name">{a.name}</span><span role="cell">{a.type}</span><span role="cell" class="arc__place">{a.place}</span><span role="cell" class="arc__status">{a.status}</span><span role="cell" class="mono">{a.year}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <!-- Studio -->
+      <section class="studio" id="studio" aria-labelledby="studio-h">
+        <h2 class="visually-hidden" id="studio-h">The studio</h2>
+        <p class="studio__big">We are seven architects and one model maker, in an old house near the river in Porto. We take on a few projects a year and draw every one of them ourselves, from the first sketch to the last door handle.</p>
+        <div class="studio__pics">
+          <Pic n="studio-desk" alt="A long studio table covered with white card models and rolled drawings under tall windows" ratio="16 / 9" cls="studio__wide" />
+          <Pic n="studio-people" alt="Two architects seen from behind at a wall pinned with a large floor plan" ratio="4 / 5" cls="studio__tall" />
+        </div>
+        <dl class="studio__facts">
+          <div><dt>We design</dt><dd>Houses, renovations, libraries, baths and homes for many families.</dd></div>
+          <div><dt>We work</dt><dd>Across the north of Portugal, and further for the right project.</dd></div>
+          <div><dt>We answer</dt><dd>Every message within a week, with a real reply from an architect.</dd></div>
+        </dl>
+      </section>
+
+      <!-- Start a project -->
+      <section class="contact" id="contact" aria-labelledby="contact-h">
+        <div class="contact__side">
+          <h2 class="h2" id="contact-h">Start a project</h2>
+          <p class="lede">Tell us a little about the site and what you hope for. We read everything and reply within a week.</p>
+          <Pic n="brand-door" alt="The studio’s green timber street door in Porto, with small brass letters reading Orrel beside it" ratio="4 / 5" cls="contact__pic" />
+        </div>
+        <form class="form" data-form novalidate>
+          <label class="f"><span>Your name</span><input type="text" name="name" autocomplete="name" required /></label>
+          <label class="f"><span>Email</span><input type="email" name="email" autocomplete="email" required /></label>
+          <fieldset class="choice">
+            <legend>What would you like to build?</legend>
+            {['A new house', 'A renovation', 'A public building', 'Something else'].map((t, i) => (
+              <label class="opt"><input type="radio" name="kind" value={t} checked={i === 0} /><span>{t}</span></label>
+            ))}
+          </fieldset>
+          <label class="f"><span>Where is the site?</span><input type="text" name="where" placeholder="A town, a street or a map link" /></label>
+          <fieldset class="choice">
+            <legend>Rough budget for building</legend>
+            {['Under €500k', '€500k to €1.5m', 'Over €1.5m', 'Not sure yet'].map((t, i) => (
+              <label class="opt"><input type="radio" name="budget" value={t} checked={i === 3} /><span>{t}</span></label>
+            ))}
+          </fieldset>
+          <label class="f"><span>Tell us about it</span><textarea name="note" rows="4" placeholder="The site, the people who will use it, and anything you already love"></textarea></label>
+          <div class="form__end">
+            <button class="btn" type="submit">Send to the studio <svg viewBox="0 0 24 24" aria-hidden="true" set:html={ARROW} /></button>
+            <p class="form__note" data-form-note aria-live="polite">This is a demo, so nothing is sent.</p>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <p class="foot__word" aria-hidden="true"><span class="foot__o">Orrel</span><span class="foot__f" data-foot-fill>Orrel</span></p>
+      <div class="foot__row">
+        <p>Porto, Portugal<br /><a href="mailto:studio@orrel.example">studio@orrel.example</a></p>
+        <p>A concept site by <a href="/#work">Next Monday</a>. Orrel, its projects and its people are made up.</p>
+        <a href="#top" class="foot__up">Back to the top</a>
+      </div>
+    </footer>
+
+    {projects.map((p, i) => {
+      const next = projects[(i + 1) % projects.length];
+      return (
+        <dialog class="sheet" id={`sheet-${p.k}`} data-sheet={p.k} aria-labelledby={`sheet-h-${p.k}`}>
+          <div class="sheet__in">
+            <div class="sheet__top">
+              <p class="mono">{p.type}, {p.place}, {p.year}</p>
+              <button type="button" class="sheet__x" data-close>Close</button>
+            </div>
+            <h2 class="sheet__h" id={`sheet-h-${p.k}`}>{p.name}</h2>
+            <p class="sheet__lede">{p.line}</p>
+            <div class:list={['sheet__pics', `sheet__pics--${p.photos.length}`]}>
+              {p.photos.map(([n, alt, r]) => <Pic n={n} alt={alt} ratio={r} />)}
+            </div>
+            <div class="sheet__body">
+              <div class="sheet__text">{p.text.map((t) => <p>{t}</p>)}</div>
+              <dl class="facts">
+                <div><dt>Place</dt><dd>{p.place}</dd></div>
+                <div><dt>Year</dt><dd class="mono">{p.year}</dd></div>
+                <div><dt>Size</dt><dd>{p.size}</dd></div>
+                <div><dt>For</dt><dd>{p.client}</dd></div>
+                <div><dt>Status</dt><dd>{p.status}</dd></div>
+              </dl>
+            </div>
+            <figure class="sheet__plan">
+              <svg viewBox="0 0 400 260" role="img" aria-label={`Floor plan of ${p.name}`} set:html={planSvg(p.plan)} />
+              <figcaption class="mono">Floor plan, {p.scale}. Measurements in millimetres.</figcaption>
+            </figure>
+            <div class="sheet__next">
+              <button type="button" class="next" data-open={next.k}>
+                <span class="mono">Next project</span>
+                <span class="next__name">{next.name}</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true" set:html={ARROW} />
+              </button>
+            </div>
+          </div>
+        </dialog>
+      );
+    })}
+
+    <div class="toast" role="status" aria-live="polite" data-toast></div>
+    <div class="xh" aria-hidden="true" data-xh><span class="xh__c"></span><span class="xh__t mono" data-xh-t></span></div>
+    <div class="sk" aria-hidden="true" data-sk><svg viewBox="0 0 180 120" data-sk-svg></svg><span class="mono" data-sk-t></span></div>
+    <script type="application/json" id="walk-data" set:html={JSON.stringify(walkData)} />
+
+    <script>
+      import gsap from 'gsap';
+      import { ScrollTrigger } from 'gsap/ScrollTrigger';
+      import { Flip } from 'gsap/Flip';
+      import { SplitText } from 'gsap/SplitText';
+      import Lenis from 'lenis';
+      import { startWalk } from '../../scripts/orrel-walk.js';
+
+      gsap.registerPlugin(ScrollTrigger, Flip, SplitText);
+      const $ = (s: string, r: ParentNode = document) => r.querySelector(s) as HTMLElement;
+      const $$ = (s: string, r: ParentNode = document) => [...r.querySelectorAll(s)] as HTMLElement[];
+      const root = document.documentElement;
+      const calm = root.classList.contains('calm');
+      const EASE = 'power4.out'; // matches cubic-bezier(0.22, 1, 0.36, 1) in the CSS
+      const keys = ['ribeira', 'store', 'cellar', 'baths', 'flats'];
+
+      const toast = $('[data-toast]'); let tt = 0;
+      const say = (msg: string) => { toast.textContent = msg; toast.classList.add('is-on'); clearTimeout(tt); tt = window.setTimeout(() => toast.classList.remove('is-on'), 3600); };
+
+      // smooth scroll
+      let lenis: Lenis | null = null;
+      if (!calm) {
+        lenis = new Lenis({ lerp: 0.09 });
+        lenis.on('scroll', ScrollTrigger.update);
+        gsap.ticker.add((t) => lenis!.raf(t * 1000));
+        gsap.ticker.lagSmoothing(0);
+      }
+      const go = (target: number | HTMLElement, opts: { dur?: number } = {}) => {
+        const y = typeof target === 'number' ? target : target.getBoundingClientRect().top + scrollY - (target.id === 'top' ? 0 : 56);
+        if (lenis) lenis.scrollTo(y, { duration: opts.dur ?? 1.4 });
+        else window.scrollTo({ top: y, behavior: calm ? 'auto' : 'smooth' });
+      };
+      $$('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => {
+        const id = a.getAttribute('href')!; const t = id === '#top' ? 0 : document.querySelector(id) as HTMLElement | null;
+        if (t === null) return; e.preventDefault(); closeMenu(false); go(t);
+      }));
+
+      // ---------- the walk ----------
+      const walkEl = $('[data-walk]');
+      const intro = $('[data-intro]'); const cards = $$('[data-card]'); const dot = $('[data-dot]');
+      const miniBtns = $$('.mini [data-go]');
+      let walk: ReturnType<typeof startWalk> = null; let stop = 0;
+      const STOPS = 6;
+      const stopY = (i: number) => walkEl.offsetTop + (walkEl.offsetHeight - innerHeight) * (i / (STOPS - 1));
+      const showStop = (s: number) => {
+        stop = s;
+        intro.classList.toggle('is-on', s === 0);
+        cards.forEach((c, i) => { const on = i === s - 1; c.classList.toggle('is-on', on); c.setAttribute('aria-hidden', String(!on)); c.querySelector('button')!.tabIndex = on ? 0 : -1; });
+        miniBtns.forEach((b, i) => b.classList.toggle('is-on', i === s));
+      };
+      if (!root.classList.contains('flat')) {
+        walk = startWalk({
+          canvas: $('[data-gl]') as HTMLCanvasElement,
+          projects: JSON.parse($('#walk-data').textContent!),
+          labels: $('[data-labels]'),
+          onStop: showStop,
+          onOpen: (r: number) => openSheet(keys[r]),
+          onHover: (r: number) => walkEl.classList.toggle('is-point', r >= 0),
+        });
+        if (!walk) root.classList.add('flat');
+      }
+      if (walk) {
+        ScrollTrigger.create({
+          trigger: walkEl, start: 'top top', end: 'bottom bottom',
+          onUpdate: (st) => { walk!.set(st.progress); const s = st.progress * (STOPS - 1); dot.style.setProperty('--x', `${s < 1 ? 8 + s * 22.5 : 30.5 + (s - 1) * 28.5}px`); },
+        });
+        walk.set(0); walk.jump();
+        $$('[data-go]').forEach((b) => b.addEventListener('click', () => go(stopY(Number(b.dataset.go)), { dur: 1.8 })));
+        // keyboard: arrows walk while the walk fills the screen, Enter opens the room's project
+        document.addEventListener('keydown', (e) => {
+          if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+          if (document.querySelector('dialog[open]') || !$('[data-menu]').hidden) return;
+          const t = e.target as HTMLElement; if (t.closest('input, textarea, select, .book')) return;
+          const r = walkEl.getBoundingClientRect(); if (r.top > 2 || r.bottom < innerHeight - 2) return;
+          if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { if (stop < STOPS - 1) { e.preventDefault(); go(stopY(stop + 1), { dur: 1.6 }); } }
+          else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { if (stop > 0) { e.preventDefault(); go(stopY(stop - 1), { dur: 1.6 }); } }
+          else if (e.key === 'Enter' && stop > 0 && (t === document.body || t.closest('[data-walk]'))) { e.preventDefault(); walk!.open(stop - 1); }
+        });
+        $('[data-keys]').addEventListener('click', () => go(stopY(Math.min(STOPS - 1, stop + 1)), { dur: 1.6 }));
+        if (!calm) gsap.from('.walk__sub, .walk__acts', { y: 18, opacity: 0, duration: 1.1, stagger: 0.08, ease: EASE, delay: 0.75 });
+      }
+
+      // ---------- menu: the floor plan ----------
+      const menu = $('[data-menu]'); const openBtn = $('[data-menu-open]');
+      const sections = ['#top', '#index', '#method', '#archive', '#studio', '#contact'];
+      const openMenu = () => {
+        const here = [...sections].reverse().find((id) => { const el = $(id); return el && el.getBoundingClientRect().top < innerHeight * 0.4; }) ?? '#top';
+        $$('.mp__room').forEach((r) => r.classList.toggle('is-here', r.dataset.room === here));
+        menu.hidden = false; openBtn.setAttribute('aria-expanded', 'true'); lenis?.stop(); root.classList.add('locked');
+        if (!calm) {
+          gsap.fromTo(menu, { opacity: 0 }, { opacity: 1, duration: 0.4, ease: EASE });
+          const walls = $$('.mp__walls line, .mp__walls rect, .mp__swing', menu);
+          walls.forEach((w) => { const l = (w as unknown as SVGGeometryElement).getTotalLength?.() ?? 0; w.style.strokeDasharray = `${l}`; w.style.strokeDashoffset = `${l}`; });
+          gsap.to(walls, { strokeDashoffset: 0, duration: 0.9, stagger: 0.025, ease: EASE, delay: 0.05 });
+          gsap.fromTo('.mp__name, .mp__m, .menu__side > *', { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.5, stagger: 0.03, delay: 0.3, ease: EASE });
+        }
+        ($('.mp__room', menu) as HTMLElement).focus();
+      };
+      const closeMenu = (focus = true) => {
+        if (menu.hidden) return;
+        menu.hidden = true; openBtn.setAttribute('aria-expanded', 'false'); lenis?.start(); root.classList.remove('locked'); if (focus) openBtn.focus();
+      };
+      openBtn.addEventListener('click', openMenu);
+      $('[data-menu-close]').addEventListener('click', () => closeMenu());
+      menu.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeMenu();
+        if (e.key === 'Tab') { const f = $$('a, button', menu); const first = f[0], last = f[f.length - 1]; if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); } else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); } }
+      });
+
+      // ---------- project sheets ----------
+      const openSheet = (k: string) => {
+        const d = document.getElementById(`sheet-${k}`) as HTMLDialogElement | null; if (!d) return;
+        $$('dialog[open]').forEach((o) => (o as HTMLDialogElement).close());
+        d.showModal(); d.scrollTop = 0; (d.querySelector('.sheet__in') as HTMLElement).scrollTop = 0;
+        lenis?.stop(); root.classList.add('locked');
+        if (!calm) {
+          gsap.fromTo(d.querySelector('.sheet__in'), { x: 48, opacity: 0 }, { x: 0, opacity: 1, duration: 0.7, ease: EASE });
+          gsap.fromTo(d.querySelectorAll('.sheet__pics .pic'), { clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0% 0)', duration: 1.1, stagger: 0.09, delay: 0.2, ease: EASE });
+          const h = d.querySelector('.sheet__h') as HTMLElement;
+          const sp = (h as any)._split || ((h as any)._split = SplitText.create(h, { type: 'lines', mask: 'lines', linesClass: 'ln' }));
+          gsap.fromTo(sp.lines, { yPercent: 110 }, { yPercent: 0, duration: 1.1, stagger: 0.07, delay: 0.1, ease: EASE });
+          gsap.fromTo(d.querySelectorAll('.sheet__top, .sheet__lede'), { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.9, stagger: 0.06, delay: 0.25, ease: EASE });
+          const facts = d.querySelectorAll('.facts > div');
+          gsap.set(facts, { opacity: 0, y: 10 });
+          const fio = new IntersectionObserver(([en]) => { if (en.isIntersecting) { gsap.to(facts, { opacity: 1, y: 0, duration: 0.7, stagger: 0.07, ease: EASE }); fio.disconnect(); } }, { root: d.querySelector('.sheet__in'), threshold: 0.2 });
+          fio.observe(d.querySelector('.facts')!);
+          if (!d.dataset.par) {
+            d.dataset.par = '1';
+            const sc = d.querySelector('.sheet__in') as HTMLElement;
+            d.querySelectorAll('.sheet__pics .pic img').forEach((img) => {
+              gsap.fromTo(img, { yPercent: -5, scale: 1.12 }, { yPercent: 5, scale: 1.12, ease: 'none', scrollTrigger: { trigger: img.parentElement, scroller: sc, start: 'top bottom', end: 'bottom top', scrub: true } });
+            });
+          }
+          requestAnimationFrame(() => ScrollTrigger.refresh());
+          const ls = d.querySelectorAll('.sheet__plan .pw, .sheet__plan .pw2, .sheet__plan .pf, .sheet__plan .dim line');
+          ls.forEach((l) => { const n = (l as SVGGeometryElement).getTotalLength(); (l as SVGElement).style.strokeDasharray = `${n}`; (l as SVGElement).style.strokeDashoffset = `${n}`; });
+          const io = new IntersectionObserver(([en]) => { if (en.isIntersecting) { gsap.to(ls, { strokeDashoffset: 0, duration: 1.2, stagger: 0.015, ease: EASE }); io.disconnect(); } }, { root: d.querySelector('.sheet__in'), threshold: 0.3 });
+          io.observe(d.querySelector('.sheet__plan')!);
+        }
+      };
+      $$('dialog.sheet').forEach((d) => {
+        d.addEventListener('close', () => { if (!document.querySelector('dialog[open]')) { lenis?.start(); root.classList.remove('locked'); } });
+        d.addEventListener('click', (e) => { if (e.target === d) (d as HTMLDialogElement).close(); });
+        d.querySelector('[data-close]')!.addEventListener('click', () => (d as HTMLDialogElement).close());
+      });
+      $$('[data-open]').forEach((b) => b.addEventListener('click', () => openSheet(b.dataset.open!)));
+
+      // ---------- 2D index: the photo follows the pointer ----------
+      const peek = $('[data-peek]'); const peekPics = $$('.peek__pic', peek);
+      if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+        const qx = gsap.quickTo(peek, 'x', { duration: 0.6, ease: 'power3.out' }), qy = gsap.quickTo(peek, 'y', { duration: 0.6, ease: 'power3.out' });
+        const rows = $('[data-rows]'); const host = $('.index');
+        rows.addEventListener('pointermove', (e) => { const r = host.getBoundingClientRect(); qx(e.clientX - r.left); qy(e.clientY - r.top); });
+        $$('[data-row]').forEach((row) => row.addEventListener('pointerenter', () => { const i = Number(row.dataset.row); peekPics.forEach((p, k) => p.classList.toggle('is-on', k === i)); peek.classList.add('is-on'); }));
+        rows.addEventListener('pointerleave', () => peek.classList.remove('is-on'));
+      }
+
+      // ---------- the booklet ----------
+      const book = $('[data-book]'); const leaves = $$('[data-leaf]', book);
+      const prevB = $('[data-book-prev]') as HTMLButtonElement, nextB = $('[data-book-next]') as HTMLButtonElement, count = $('[data-book-count]');
+      let page = 0; // number of leaves turned
+      const ang = leaves.map(() => 0);
+      const paint = (i: number) => {
+        const a = ang[i], el = leaves[i];
+        el.style.transform = `rotateY(${a}deg)`;
+        const t = Math.abs(a) / 180; // 0 flat on the right, 1 flat on the left
+        el.style.setProperty('--lift', String(Math.sin(t * Math.PI)));
+        el.style.zIndex = String(t > 0.5 ? 20 + i : 10 - i);
+        book.style.setProperty('--cast', String(Math.sin(t * Math.PI))); book.style.setProperty('--side', t > 0.5 ? '0%' : '50%'); book.style.setProperty('--dir', t > 0.5 ? '270deg' : '90deg');
+      };
+      const settle = (i: number, to: number, dur = 0.9) => {
+        const o = { a: ang[i] };
+        gsap.to(o, { a: to, duration: calm ? 0 : dur, ease: EASE, onUpdate: () => { ang[i] = o.a; paint(i); } });
+      };
+      const sync = () => {
+        prevB.disabled = page === 0; nextB.disabled = page === leaves.length;
+        count.textContent = `Step ${page + 1} of ${leaves.length + 1}`;
+        leaves.forEach((l, i) => { l.classList.toggle('is-top', i === page); l.classList.toggle('is-back', i === page - 1); });
+      };
+      const turn = (dir: 1 | -1) => {
+        if (dir === 1 && page < leaves.length) { settle(page, -180); page++; }
+        else if (dir === -1 && page > 0) { page--; settle(page, 0); }
+        sync();
+      };
+      nextB.addEventListener('click', () => turn(1)); prevB.addEventListener('click', () => turn(-1));
+      book.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') { e.preventDefault(); turn(1); } if (e.key === 'ArrowLeft') { e.preventDefault(); turn(-1); } });
+      let drag: { i: number; x: number; a0: number; w: number; moved: number; t: number } | null = null;
+      book.addEventListener('pointerdown', (e) => {
+        const leaf = (e.target as HTMLElement).closest('[data-leaf]') as HTMLElement | null;
+        const r = book.getBoundingClientRect(); const onRight = e.clientX > r.left + r.width / 2;
+        let i = -1;
+        if (onRight && page < leaves.length) i = page; else if (!onRight && page > 0) i = page - 1;
+        if (i < 0 || (leaf && Number(leaf.dataset.leaf) !== i)) return;
+        e.preventDefault(); book.setPointerCapture(e.pointerId);
+        drag = { i, x: e.clientX, a0: ang[i], w: r.width, moved: 0, t: performance.now() }; book.classList.add('is-drag');
+        gsap.killTweensOf(leaves[i]);
+      });
+      book.addEventListener('pointermove', (e) => {
+        if (!drag) return; const dx = e.clientX - drag.x; drag.moved = Math.max(drag.moved, Math.abs(dx));
+        ang[drag.i] = Math.max(-180, Math.min(0, drag.a0 + (dx / drag.w) * 180 * 1.15)); paint(drag.i);
+      });
+      const drop = () => {
+        if (!drag) return; const { i, moved, a0 } = drag; drag = null; book.classList.remove('is-drag');
+        if (moved < 6) { if (a0 === 0) turn(1); else turn(-1); return; }
+        const done = a0 === 0 ? ang[i] < -60 : ang[i] < -120;
+        if (a0 === 0) { if (done) { settle(i, -180, 0.7); page = i + 1; } else settle(i, 0, 0.6); }
+        else { if (!done) { settle(i, 0, 0.7); page = i; } else settle(i, -180, 0.6); }
+        sync();
+      };
+      book.addEventListener('pointerup', drop); book.addEventListener('pointercancel', drop);
+      book.tabIndex = 0; book.setAttribute('role', 'group'); book.setAttribute('aria-label', 'Booklet: how we work. Use the left and right arrow keys to turn the page.');
+      leaves.forEach((_, i) => paint(i)); sync();
+
+      // ---------- archive sort ----------
+      const arc = $('[data-arc]'); const sortBtns = $$('[data-sort]');
+      const typeOrder = ['House', 'Housing', 'Renovation', 'Interior', 'Public'];
+      sortBtns.forEach((b) => b.addEventListener('click', () => {
+        const by = b.dataset.sort!;
+        sortBtns.forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+        const rows = $$('.arc__row', arc);
+        const state = calm ? null : Flip.getState(rows);
+        rows.sort((x, y) => {
+          if (by === 'name') return x.dataset.name!.localeCompare(y.dataset.name!);
+          if (by === 'type') return typeOrder.indexOf(x.dataset.type!) - typeOrder.indexOf(y.dataset.type!) || Number(y.dataset.year) - Number(x.dataset.year);
+          return Number(y.dataset.year) - Number(x.dataset.year);
+        }).forEach((r) => arc.appendChild(r));
+        if (state) Flip.from(state, { duration: 0.8, ease: EASE, stagger: 0.012 });
+      }));
+
+      // ---------- reveals ----------
+      if (!calm) {
+        $$('.index .pic, .studio .pic, .contact .pic, .step .pic').forEach((el) => {
+          gsap.fromTo(el, { clipPath: 'inset(8% 0% 8% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.2, ease: EASE, scrollTrigger: { trigger: el, start: 'top 90%', once: true } });
+        });
+        $$('.lede').forEach((el) => gsap.from(el, { y: 16, opacity: 0, duration: 1, delay: 0.15, ease: EASE, scrollTrigger: { trigger: el, start: 'top 90%', once: true } }));
+        document.fonts.ready.then(() => {
+          $$('.h2, .studio__big').forEach((el) => SplitText.create(el, {
+            type: 'lines', mask: 'lines', linesClass: 'ln', autoSplit: true,
+            onSplit: (self: SplitText) => gsap.from(self.lines, { yPercent: 110, duration: 1.15, stagger: 0.08, ease: EASE, scrollTrigger: { trigger: el, start: 'top 88%', once: true } }),
+          }));
+          if (!root.classList.contains('flat')) SplitText.create('.walk__h', {
+            type: 'lines', mask: 'lines', linesClass: 'ln', autoSplit: true,
+            onSplit: (self: SplitText) => gsap.from(self.lines, { yPercent: 110, duration: 1.3, stagger: 0.1, delay: 0.2, ease: EASE }),
+          });
+          SplitText.create('.head .word', { type: 'chars', mask: 'chars', onSplit: (self: SplitText) => gsap.from(self.chars, { yPercent: 100, duration: 0.9, stagger: 0.04, ease: EASE }) });
+        });
+        // every section opens with a rule that draws itself, red tick first
+        $$('.index, .method, .archive, .studio, .contact, .foot').forEach((sec) => {
+          const rule = document.createElement('span'); rule.className = 'rule'; rule.setAttribute('aria-hidden', 'true'); sec.prepend(rule);
+          gsap.fromTo(rule, { scaleX: 0 }, { scaleX: 1, duration: 1.6, ease: 'power3.inOut', scrollTrigger: { trigger: sec, start: 'top 92%', once: true } });
+        });
+        gsap.fromTo('[data-foot-fill]', { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', ease: 'none', scrollTrigger: { trigger: '.foot', start: 'top 85%', end: 'bottom bottom', scrub: 0.6 } });
+        // the index photo grows into place as it is revealed
+        $$('.peek__pic img').forEach((img) => gsap.set(img, { scale: 1.18 }));
+        gsap.from('.row', { y: 16, opacity: 0, duration: 0.9, stagger: 0.06, ease: EASE, scrollTrigger: { trigger: '.rows', start: 'top 85%', once: true } });
+      }
+
+      // ---------- an architect's crosshair with coordinates (mouse only) ----------
+      const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+      if (fine && !calm) {
+        const xh = $('[data-xh]'), xt = $('[data-xh-t]'); root.classList.add('has-xh');
+        const qx = gsap.quickTo(xh, 'x', { duration: 0.35, ease: 'power3.out' }), qy = gsap.quickTo(xh, 'y', { duration: 0.35, ease: 'power3.out' });
+        const pad = (n: number) => String(Math.max(0, Math.round(n))).padStart(5, '0').replace(/(\d{2})(\d{3})$/, '$1 $2');
+        let lastT = '';
+        addEventListener('pointermove', (e) => {
+          if (e.pointerType !== 'mouse') return;
+          qx(e.clientX); qy(e.clientY); xh.classList.add('is-on');
+          const t = e.target as HTMLElement;
+          const onGl = !!t.closest?.('.walk__gl');
+          const act = !!t.closest?.('a, button, input, textarea, label, [data-book]');
+          xh.classList.toggle('is-act', act || walkEl.classList.contains('is-point'));
+          xh.classList.toggle('is-gl', onGl);
+          const label = onGl ? (walkEl.classList.contains('is-point') ? 'Open the project' : (walkEl.querySelector('.walk__gl.is-drag') ? 'Looking' : 'Drag to look')) : `x ${pad(e.clientX * 10)}  y ${pad((e.clientY + scrollY) * 10)}`;
+          if (label !== lastT) { xt.textContent = label; lastT = label; }
+        }, { passive: true });
+        document.addEventListener('pointerleave', () => xh.classList.remove('is-on'));
+        addEventListener('pointerdown', () => xh.classList.add('is-down')); addEventListener('pointerup', () => xh.classList.remove('is-down'));
+      }
+
+      // ---------- archive: a small plan sketch follows the pointer ----------
+      if (fine && !calm) {
+        const sk = $('[data-sk]'), svg = $('[data-sk-svg]'), skt = $('[data-sk-t]');
+        const qx = gsap.quickTo(sk, 'x', { duration: 0.5, ease: 'power3.out' }), qy = gsap.quickTo(sk, 'y', { duration: 0.5, ease: 'power3.out' });
+        const hash = (str: string) => { let h = 2166136261; for (const c of str) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return () => ((h = Math.imul(h ^ (h >>> 13), 1274126177)) >>> 0) / 4294967296; };
+        const draw = (row: HTMLElement) => {
+          const R = hash(row.dataset.name!); const W = 110 + R() * 50, H = 64 + R() * 40, x0 = (180 - W) / 2, y0 = (112 - H) / 2;
+          const p: string[] = [`<rect class="sk__w" x="${x0}" y="${y0}" width="${W}" height="${H}"/>`];
+          const vx = x0 + W * (0.35 + R() * 0.3), hy = y0 + H * (0.4 + R() * 0.25);
+          p.push(`<path class="sk__w" d="M${vx} ${y0}V${hy - 12}M${vx} ${hy + 12}V${y0 + H}"/>`);
+          p.push(`<path class="sk__w" d="M${x0} ${hy}H${vx - 26}M${vx} ${hy}H${vx + 14}"/>`);
+          p.push(`<path class="sk__s" d="M${vx} ${hy - 12}a24 24 0 0 1 24 24"/>`);
+          if (R() > 0.4) p.push(`<path class="sk__w" d="M${vx} ${y0 + H * 0.78}H${x0 + W}"/>`);
+          p.push(`<path class="sk__d" d="M${x0} ${y0 + H + 9}H${x0 + W}M${x0} ${y0 + H + 5}v8M${x0 + W} ${y0 + H + 5}v8"/>`);
+          svg.innerHTML = p.join('');
+          skt.textContent = `${row.dataset.type}, ${(W / 10).toFixed(1)} × ${(H / 10).toFixed(1)} m`;
+          const ls = svg.querySelectorAll('rect, path');
+          ls.forEach((l) => { const n = (l as SVGGeometryElement).getTotalLength(); (l as SVGElement).style.strokeDasharray = `${n}`; (l as SVGElement).style.strokeDashoffset = `${n}`; });
+          gsap.to(ls, { strokeDashoffset: 0, duration: 0.8, stagger: 0.06, ease: EASE, overwrite: true });
+        };
+        const arcHost = $('[data-arc]');
+        arcHost.addEventListener('pointermove', (e) => { qx(e.clientX); qy(e.clientY); });
+        arcHost.addEventListener('pointerover', (e) => { const row = (e.target as HTMLElement).closest('.arc__row') as HTMLElement | null; if (row && row.dataset.cur !== '1') { $$('.arc__row', arcHost).forEach((x) => delete x.dataset.cur); row.dataset.cur = '1'; draw(row); sk.classList.add('is-on'); } });
+        arcHost.addEventListener('pointerleave', () => { sk.classList.remove('is-on'); $$('.arc__row', arcHost).forEach((x) => delete x.dataset.cur); });
+      }
+
+      // ---------- form ----------
+      const form = $('[data-form]') as HTMLFormElement; const note = $('[data-form-note]');
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = form.elements.namedItem('name') as HTMLInputElement, email = form.elements.namedItem('email') as HTMLInputElement;
+        [name, email].forEach((f) => f.closest('.f')!.classList.remove('is-bad'));
+        const bad = !name.value.trim() ? name : !/^\S+@\S+\.\S+$/.test(email.value) ? email : null;
+        if (bad) {
+          bad.closest('.f')!.classList.add('is-bad'); bad.focus();
+          note.textContent = bad === name ? 'Please add your name so we know who to reply to.' : 'That email does not look right. Check it and try again.';
+          note.classList.add('is-bad'); return;
+        }
+        note.classList.remove('is-bad');
+        note.textContent = `Thank you, ${name.value.trim().split(' ')[0]}. This is a demo, so nothing was sent.`;
+        say('Demo only: your message was not sent.');
+      });
+    </script>
+
+    <style is:global>
+      @font-face { font-family: 'Switzer'; src: url('/work/orrel/fonts/switzer-300.woff2') format('woff2'); font-weight: 300; font-display: swap; }
+      @font-face { font-family: 'Switzer'; src: url('/work/orrel/fonts/switzer-400.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+      @font-face { font-family: 'Switzer'; src: url('/work/orrel/fonts/switzer-500.woff2') format('woff2'); font-weight: 500; font-display: swap; }
+      @font-face { font-family: 'JetBrains Mono'; src: url('/work/orrel/fonts/jetbrains-mono.woff2') format('woff2'); font-weight: 400 500; font-display: swap; }
+
+      :root {
+        --paper: #e7e6e2; --paper-2: #dedcd7; --paper-3: #d2d0ca; --sheet: #efeeeb;
+        --ink: #121212; --ink-2: #393936; --mute: #595954; --line: rgba(18, 18, 18, .16); --line-2: rgba(18, 18, 18, .32);
+        --red: #b8321f; --red-soft: rgba(184, 50, 31, .08);
+        --sans: 'Switzer', 'Helvetica Neue', sans-serif; --mono: 'JetBrains Mono', ui-monospace, monospace;
+        --gut: clamp(20px, 4vw, 64px); --strip: 34px; --head: 60px;
+        --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      *, *::before, *::after { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; scrollbar-color: rgba(18, 18, 18, .35) var(--paper); accent-color: var(--red); }
+      html.lenis, html.lenis body { height: auto; }
+      .lenis.lenis-smooth { scroll-behavior: auto !important; }
+      html.locked { overflow: hidden; }
+      body { margin: 0; background: var(--paper); color: var(--ink); font: 400 17px/1.55 var(--sans); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+      img { display: block; max-width: 100%; }
+      a { color: inherit; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+      button, input, textarea { font: inherit; color: inherit; }
+      button { background: none; border: 0; padding: 0; cursor: pointer; }
+      h1, h2, h3, p, ul, ol, dl, dd, figure, fieldset { margin: 0; }
+      ul, ol { padding: 0; list-style: none; }
+      fieldset { border: 0; padding: 0; min-width: 0; }
+      :focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
+      ::selection { background: var(--ink); color: var(--paper); }
+      input, textarea { caret-color: var(--red); }
+      .mono { font-family: var(--mono); font-size: 12.5px; line-height: 1.5; letter-spacing: 0; font-variant-numeric: tabular-nums; }
+      .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+      .skip { position: absolute; left: 12px; top: -60px; z-index: 100; background: var(--ink); color: var(--paper); padding: 10px 14px; }
+      .skip:focus { top: 12px; }
+      .h2 { font: 300 clamp(40px, 5.4vw, 84px)/1 var(--sans); letter-spacing: -0.04em; text-wrap: balance; }
+      .lede { font-size: clamp(17px, 1.3vw, 19px); color: var(--ink-2); max-width: 46ch; text-wrap: pretty; }
+
+      /* buttons: square, like a drawing set */
+      .btn { display: inline-flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 20px; background: var(--ink); color: var(--paper); border: 1px solid var(--ink); font-size: 16px; text-decoration: none; transition: background-color .3s var(--ease), color .3s var(--ease), border-color .3s var(--ease); }
+      .btn svg, .round svg, .row__go svg, .next svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.5; }
+      .btn:hover { background: var(--red); border-color: var(--red); }
+      .btn--line { background: transparent; color: var(--ink); }
+      .btn--line:hover { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+      .round { width: 48px; height: 48px; display: grid; place-items: center; border: 1px solid var(--line-2); transition: background-color .3s var(--ease), color .3s var(--ease); }
+      .round:hover:not(:disabled) { background: var(--ink); color: var(--paper); }
+      .round:disabled { opacity: .35; cursor: default; }
+
+      /* photo slot */
+      .pic { position: relative; overflow: hidden; background: var(--paper-2); }
+      .pic img { width: 100%; height: 100%; object-fit: cover; }
+      .pic__ph { position: absolute; inset: 0; display: grid; place-items: end start; padding: 12px; background: repeating-linear-gradient(135deg, transparent 0 11px, rgba(18, 18, 18, .07) 11px 12px), var(--paper-2); }
+      .pic__n { font: 400 11px/1 var(--mono); color: var(--mute); }
+
+      /* concept strip + header */
+      .concept { position: relative; z-index: 60; height: var(--strip); display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 var(--gut); background: var(--ink); color: var(--paper); font-size: 13px; }
+      .concept b { font-weight: 500; }
+      .concept a { white-space: nowrap; }
+      .head { position: sticky; top: 0; z-index: 50; height: var(--head); display: flex; align-items: center; gap: 32px; padding: 0 var(--gut); margin-bottom: calc(var(--head) * -1); background: rgba(231, 230, 226, .9); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+      .word { font: 500 26px/1 var(--sans); letter-spacing: -0.045em; text-decoration: none; }
+      .head__nav { display: flex; gap: 28px; margin-left: auto; font-size: 15px; }
+      .head__nav a { text-decoration: none; transition: color .25s var(--ease); }
+      .head__nav a:hover { color: var(--red); }
+      .head__plan { display: inline-flex; align-items: center; gap: 10px; height: 40px; padding: 0 14px; border: 1px solid var(--ink); font-size: 15px; transition: background-color .3s var(--ease), color .3s var(--ease); }
+      .head__plan svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.4; }
+      .head__plan:hover { background: var(--ink); color: var(--paper); }
+
+      /* menu: the plan */
+      .menu { position: fixed; inset: 0; z-index: 80; background: var(--paper); overflow: auto; }
+      .menu[hidden] { display: none; }
+      .menu__in { min-height: 100%; display: grid; grid-template-columns: minmax(260px, 1fr) minmax(0, 1.4fr); gap: var(--gut); padding: calc(var(--gut) * 0.8) var(--gut); align-items: center; }
+      .menu__side { display: grid; gap: 22px; align-content: center; justify-items: start; max-width: 36ch; }
+      .menu__side .word { font-size: clamp(48px, 6vw, 96px); }
+      .menu__note { color: var(--ink-2); font-size: 18px; }
+      .menu__addr { color: var(--mute); }
+      .menu__plan svg { display: block; width: 100%; max-height: calc(100vh - 2 * var(--gut)); overflow: visible; }
+      .mp__walls line, .mp__walls rect, .mp__swing { fill: none; stroke: var(--ink); stroke-width: 2.5; }
+      .mp__outer { stroke-width: 7 !important; }
+      .mp__gapline { stroke: var(--paper) !important; stroke-width: 9 !important; }
+      .mp__swing { stroke-width: 1 !important; stroke: var(--mute) !important; }
+      .mp__in { fill: none; stroke: var(--red); stroke-width: 1.5; }
+      .mp__dim line { stroke: var(--red); stroke-width: 1; }
+      .mp__dim text, .mp__m { font: 400 12px var(--mono); fill: var(--mute); }
+      .mp__dim text { fill: var(--red); }
+      .mp__fill { fill: transparent; transition: fill .3s var(--ease); }
+      .mp__name { font: 300 clamp(20px, 2vw, 26px) var(--sans); letter-spacing: -0.02em; fill: var(--ink); transition: fill .3s var(--ease); }
+      .mp__room { outline: none; }
+      .mp__room:hover .mp__fill, .mp__room:focus-visible .mp__fill { fill: var(--red-soft); }
+      .mp__room:hover .mp__name, .mp__room:focus-visible .mp__name { fill: var(--red); }
+      .mp__room:focus-visible .mp__fill { stroke: var(--red); stroke-width: 2; }
+      .mp__room.is-here .mp__fill { fill: rgba(18, 18, 18, .05); }
+      .mp__room.is-here .mp__m { fill: var(--red); }
+
+      /* ---------- the walk ---------- */
+      .walk { position: relative; height: 600vh; height: 600svh; }
+      .walk__stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+      .walk__gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; cursor: grab; }
+      .walk__gl.is-drag { cursor: grabbing; }
+      .walk.is-point .walk__gl { cursor: pointer; }
+      .walk__labels { position: absolute; inset: 0; pointer-events: none; }
+      .cap, .dimlbl { position: absolute; left: 0; top: 0; font: 400 11.5px/1 var(--mono); white-space: nowrap; opacity: 0; will-change: transform; }
+      .cap { color: var(--ink-2); }
+      .dimlbl { color: var(--red); margin: -16px 0 0 -18px; background: var(--paper); padding: 0 4px; }
+      .walk__intro { position: absolute; left: var(--gut); top: calc(var(--head) + clamp(24px, 9vh, 120px)); max-width: min(780px, 62vw); display: grid; gap: 24px; transition: opacity .6s var(--ease), transform .8s var(--ease); }
+      .walk__intro:not(.is-on) { opacity: 0; transform: translateY(-16px); pointer-events: none; }
+      .walk__h { font: 300 clamp(44px, 6.2vw, 96px)/0.98 var(--sans); letter-spacing: -0.045em; text-wrap: balance; }
+      .walk__sub { font-size: clamp(17px, 1.4vw, 20px); color: var(--ink-2); max-width: 40ch; }
+      .walk__acts { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; }
+      .walk__acts .btn--line { background: rgba(231, 230, 226, .85); }
+      .walk__flatpic { display: none; }
+      .walk__card { position: absolute; left: var(--gut); bottom: calc(var(--gut) + 64px); width: min(460px, calc(100% - 2 * var(--gut))); display: grid; gap: 14px; justify-items: start; padding: 24px 24px 26px; background: rgba(231, 230, 226, .9); border: 1px solid var(--line); opacity: 0; transform: translateY(16px); pointer-events: none; transition: opacity .5s var(--ease), transform .7s var(--ease); }
+      @media (min-width: 861px) { .walk__card { left: auto; right: var(--gut); bottom: calc(var(--gut) + 56px); } }
+      .walk__card.is-on { opacity: 1; transform: none; pointer-events: auto; transition-delay: .15s; }
+      .walk__meta { color: var(--red); }
+      .walk__name { font: 300 clamp(34px, 3.6vw, 54px)/1 var(--sans); letter-spacing: -0.04em; }
+      .walk__line { color: var(--ink-2); max-width: 38ch; }
+      .walk__foot { position: absolute; left: var(--gut); right: var(--gut); bottom: 20px; display: flex; align-items: center; gap: 24px; pointer-events: none; }
+      .walk__foot > * { pointer-events: auto; }
+      .walk__keys { color: var(--mute); text-align: left; }
+      .walk__keys:hover { color: var(--ink); }
+      .walk__2d { margin-left: 8px; color: var(--ink); }
+      .mini { position: relative; display: flex; align-items: stretch; height: 24px; margin-left: auto; }
+      .mini li { display: flex; }
+      .mini button { display: block; height: 100%; border: 1.5px solid var(--ink); margin-left: -1.5px; transition: background-color .3s var(--ease); }
+      .mini__room { width: 30px; }
+      .mini__out { width: 16px; border-color: transparent !important; border-bottom: 1.5px dashed var(--mute) !important; }
+      .mini__room.is-on { background: repeating-linear-gradient(135deg, transparent 0 3px, rgba(18, 18, 18, .35) 3px 4px); }
+      .mini button:hover { background: var(--red-soft); }
+      .mini__dot { position: absolute; top: 50%; left: var(--x, 8px); width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; background: var(--red); border-radius: 50%; pointer-events: none; }
+
+      /* reduced motion or no WebGL: the walk becomes a plain opening */
+      .flat .walk { height: auto; }
+      .flat .walk__stage { position: relative; height: auto; overflow: visible; padding: calc(var(--head) + 48px) var(--gut) 24px; }
+      .flat .walk__gl, .flat .walk__labels, .flat .walk__card, .flat .walk__foot, .flat [data-go] { display: none; }
+      .flat .walk__intro { position: static; max-width: none; transform: none; opacity: 1; }
+      .flat .walk__intro > :not(.walk__flatpic) { max-width: 780px; }
+      .flat .walk__flatpic { display: block; margin-top: 24px; }
+
+      /* ---------- 2D index ---------- */
+      .index { position: relative; padding: clamp(96px, 14vw, 200px) var(--gut) clamp(80px, 10vw, 160px); }
+      .index__head, .method__head, .archive__head { display: grid; grid-template-columns: 1fr 1fr; gap: 24px var(--gut); align-items: end; margin-bottom: clamp(40px, 5vw, 72px); }
+      .rows { border-top: 1px solid var(--ink); }
+      .row { position: relative; width: 100%; display: grid; grid-template-columns: minmax(0, 2.2fr) 1fr 1fr 80px 32px; align-items: baseline; gap: 16px; padding: 26px 0 24px; border-bottom: 1px solid var(--line-2); text-align: left; transition: color .3s var(--ease); }
+      .row__name { font: 300 clamp(30px, 3.6vw, 56px)/1.02 var(--sans); letter-spacing: -0.04em; }
+      .row__type, .row__place { color: var(--ink-2); }
+      .row__year { justify-self: end; }
+      .row__go { justify-self: end; align-self: center; color: var(--ink); }
+      .row__pic { display: none; }
+      .row:hover, .row:focus-visible { color: var(--red); }
+      .row:hover .row__type, .row:hover .row__place { color: var(--red); }
+      .peek { position: absolute; left: 0; top: 0; width: clamp(240px, 22vw, 340px); margin: -150px 0 0 24px; pointer-events: none; z-index: 2; clip-path: inset(0 0 100% 0); transition: clip-path .5s var(--ease); }
+      .peek.is-on { clip-path: inset(0 0 0% 0); }
+      .peek__pic { display: none; }
+      .peek__pic.is-on { display: block; }
+
+      /* ---------- the booklet ---------- */
+      .method { padding: clamp(64px, 8vw, 120px) var(--gut) clamp(96px, 12vw, 180px); background: var(--paper-2); }
+      .fine-pointer { display: none; }
+      @media (hover: hover) and (pointer: fine) { .fine-pointer { display: inline; } }
+      .book { position: relative; width: min(1040px, 100%, calc((100svh - 190px) * 1.6)); aspect-ratio: 8 / 5; margin: 0 auto; perspective: 2600px; touch-action: pan-y; user-select: none; outline-offset: 12px; }
+      .book::before { content: ''; position: absolute; inset: 0; box-shadow: 0 2px 4px rgba(18, 18, 18, .08), 0 30px 60px -20px rgba(18, 18, 18, .28); pointer-events: none; }
+      .book__base, .leaf { position: absolute; top: 0; width: 50%; height: 100%; }
+      .book__base--l { left: 0; } .book__base--r, .leaf { left: 50%; }
+      .leaf { transform-origin: left center; transform-style: preserve-3d; z-index: var(--z); cursor: grab; }
+      .book.is-drag .leaf { cursor: grabbing; }
+      .leaf__f, .leaf__b { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; }
+      .leaf__b { transform: rotateY(180deg); }
+      .pg { position: absolute; inset: 0; background: var(--sheet); }
+      .pg--txt { display: grid; grid-template-rows: auto 1fr auto auto; gap: 18px; padding: clamp(24px, 4vw, 52px); }
+      .pg--txt .pg__h { align-self: end; }
+      .pg--img { padding: clamp(14px, 1.6vw, 22px); display: grid; grid-template-rows: 1fr auto; gap: 12px; }
+      .pg--img .pic { height: 100%; }
+      .pg--img figcaption { color: var(--mute); }
+      .pg__n { color: var(--red); }
+      .pg__h { font: 300 clamp(28px, 3vw, 44px)/1.04 var(--sans); letter-spacing: -0.035em; }
+      .pg__p { color: var(--ink-2); max-width: 36ch; }
+      .pg__f { color: var(--mute); }
+      .book__base--l .pg, .leaf__b .pg { box-shadow: inset -24px 0 30px -24px rgba(18, 18, 18, .22); }
+      .book__base--r .pg, .leaf__f .pg { box-shadow: inset 24px 0 30px -24px rgba(18, 18, 18, .22); }
+      .shade { position: absolute; inset: 0; pointer-events: none; opacity: calc(var(--lift, 0) * .9); }
+      .leaf__f .shade { background: linear-gradient(90deg, rgba(18, 18, 18, .16), rgba(18, 18, 18, 0) 40%, rgba(255, 255, 255, .25) 85%, rgba(18, 18, 18, .05)); }
+      .leaf__b .shade { background: linear-gradient(270deg, rgba(18, 18, 18, .18), rgba(18, 18, 18, 0) 50%); }
+      /* the corner lifts when you reach for it */
+      .leaf__f { --c: 0px; clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, 0 100%); transition: --c .4s var(--ease); }
+      @property --c { syntax: '<length>'; inherits: true; initial-value: 0px; }
+      .peel { position: absolute; right: 0; bottom: 0; width: var(--c); height: var(--c); background: linear-gradient(315deg, transparent 50%, #d9d7d1 50%, #f3f2ef 78%, #e2e0db); box-shadow: -3px -3px 8px rgba(18, 18, 18, .12); pointer-events: none; }
+      @media (hover: hover) { .book:not(.is-drag) .leaf.is-top:hover .leaf__f { --c: 56px; } }
+      .book__nav { display: flex; align-items: center; justify-content: center; gap: 24px; margin-top: 32px; }
+      .book__nav .mono { min-width: 92px; text-align: center; }
+      .steps { display: none; }
+
+      /* ---------- archive ---------- */
+      .archive { padding: clamp(96px, 12vw, 180px) var(--gut); }
+      .archive__head { grid-template-columns: 1fr 1fr; }
+      .sort { grid-column: 1 / -1; display: flex; align-items: center; gap: 4px; }
+      .sort .mono { color: var(--mute); margin-right: 12px; }
+      .sort button { min-height: 40px; padding: 0 14px; border: 1px solid transparent; font-size: 15px; transition: border-color .3s var(--ease), color .3s var(--ease); }
+      .sort button:hover { color: var(--red); }
+      .sort button[aria-pressed='true'] { border-color: var(--ink); }
+      .arc__row { display: grid; grid-template-columns: minmax(0, 2fr) 1fr 1.2fr 1fr 64px; gap: 16px; padding: 15px 0 14px; border-bottom: 1px solid var(--line); align-items: baseline; background: var(--paper); }
+      .arc__row--head { color: var(--mute); border-bottom-color: var(--ink); padding-bottom: 10px; }
+      .arc__name { font-size: 19px; letter-spacing: -0.01em; }
+      .arc__row span:last-child { justify-self: end; }
+      .arc__row:not(.arc__row--head) .mono { font-size: 14px; }
+      .arc__status { color: var(--ink-2); }
+
+      /* ---------- studio ---------- */
+      .studio { padding: clamp(64px, 8vw, 120px) var(--gut) clamp(96px, 12vw, 180px); border-top: 1px solid var(--line); }
+      .studio__big { font: 300 clamp(28px, 3.3vw, 50px)/1.14 var(--sans); letter-spacing: -0.03em; max-width: 30ch; text-wrap: pretty; }
+      .studio__pics { display: grid; grid-template-columns: 1.9fr 1fr; gap: clamp(12px, 1.5vw, 24px); margin: clamp(48px, 6vw, 88px) 0; align-items: end; }
+      .studio__facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px var(--gut); }
+      .studio__facts > div { border-top: 1px solid var(--ink); padding-top: 14px; display: grid; gap: 8px; }
+      .studio__facts dt { font-weight: 500; }
+      .studio__facts dd { color: var(--ink-2); max-width: 32ch; }
+
+      /* ---------- start a project ---------- */
+      .contact { display: grid; grid-template-columns: 1fr 1.25fr; gap: clamp(40px, 6vw, 120px); padding: clamp(96px, 12vw, 180px) var(--gut); background: var(--paper-2); }
+      .contact__side { display: grid; gap: 24px; align-content: start; }
+      .contact__pic { width: min(340px, 100%); margin-top: 24px; }
+      .form { display: grid; gap: 30px; align-content: start; }
+      .f { display: grid; gap: 8px; }
+      .f > span, .choice legend { font: 400 12.5px/1.4 var(--mono); color: var(--mute); }
+      .f input, .f textarea { width: 100%; border: 0; border-bottom: 1px solid var(--line-2); background: transparent; padding: 8px 0 12px; font-size: 19px; border-radius: 0; transition: border-color .3s var(--ease); }
+      .f textarea { resize: vertical; min-height: 110px; line-height: 1.5; }
+      .f input::placeholder, .f textarea::placeholder { color: #6e6e69; }
+      .f input:focus, .f textarea:focus { outline: none; border-bottom-color: var(--ink); }
+      .f.is-bad input { border-bottom-color: var(--red); }
+      .choice { display: flex; flex-wrap: wrap; gap: 8px; }
+      .choice legend { margin-bottom: 12px; padding: 0; }
+      .opt { position: relative; cursor: pointer; }
+      .opt input { position: absolute; opacity: 0; }
+      .opt span { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 16px; border: 1px solid var(--line-2); font-size: 16px; transition: border-color .25s var(--ease), background-color .25s var(--ease), color .25s var(--ease); }
+      .opt span::before { content: ''; width: 9px; height: 9px; border: 1px solid var(--ink); transition: background-color .25s var(--ease); }
+      .opt:hover span { border-color: var(--ink); }
+      .opt input:checked + span { border-color: var(--ink); background: var(--sheet); }
+      .opt input:checked + span::before { background: var(--red); border-color: var(--red); }
+      .opt input:focus-visible + span { outline: 2px solid var(--red); outline-offset: 2px; }
+      .form__end { display: flex; flex-wrap: wrap; align-items: center; gap: 20px; margin-top: 6px; }
+      .form__note { color: var(--mute); font-size: 15px; }
+      .form__note.is-bad { color: var(--red); }
+
+      /* ---------- footer ---------- */
+      .foot { padding: clamp(64px, 8vw, 120px) var(--gut) 32px; border-top: 1px solid var(--ink); }
+      .foot__word { position: relative; margin: 0 0 clamp(32px, 4vw, 56px); font: 500 clamp(96px, 25vw, 400px)/0.8 var(--sans); letter-spacing: -0.065em; }
+      .foot__o { display: block; color: transparent; -webkit-text-stroke: 1px var(--ink); }
+      .foot__f { position: absolute; inset: 0; color: var(--ink); clip-path: inset(0 100% 0 0); }
+      .calm .foot__f { clip-path: none; }
+      .rule { position: absolute; left: var(--gut); right: var(--gut); top: 0; height: 1px; background: var(--ink); transform-origin: left center; pointer-events: none; }
+      .rule::before { content: ''; position: absolute; left: 0; top: -4px; width: 1px; height: 9px; background: var(--red); }
+      .index, .method, .archive, .studio, .contact, .foot { position: relative; }
+      .studio, .foot { border-top: 0; }
+      .xh { position: fixed; left: 0; top: 0; z-index: 95; pointer-events: none; opacity: 0; transition: opacity .3s var(--ease); }
+      .xh.is-on { opacity: 1; }
+      .xh__c { position: absolute; left: -11px; top: -11px; width: 22px; height: 22px; transition: transform .4s var(--ease); }
+      .xh__c::before, .xh__c::after { content: ''; position: absolute; background: var(--red); }
+      .xh__c::before { left: 10.5px; top: 0; width: 1px; height: 22px; }
+      .xh__c::after { top: 10.5px; left: 0; height: 1px; width: 22px; }
+      .xh.is-act .xh__c { transform: rotate(45deg) scale(1.25); }
+      .xh.is-down .xh__c { transform: scale(.7); }
+      .xh__t { position: absolute; left: 16px; top: 14px; white-space: nowrap; font-size: 11px; letter-spacing: .02em; color: var(--ink); background: rgba(231, 230, 226, .82); padding: 2px 5px; }
+      .xh.is-gl .xh__t { color: var(--paper); background: var(--ink); }
+      .has-xh .walk__gl, .has-xh .walk.is-point .walk__gl { cursor: none; }
+      .sk { position: fixed; left: 0; top: 0; z-index: 60; width: 200px; margin: 40px 0 0 22px; padding: 10px 10px 8px; background: var(--sheet); border: 1px solid var(--line-2); pointer-events: none; opacity: 0; transform-origin: 0 0; transition: opacity .25s var(--ease); }
+      .sk.is-on { opacity: 1; }
+      .sk svg { display: block; width: 100%; height: auto; fill: none; }
+      .sk__w { stroke: var(--ink); stroke-width: 2.2; }
+      .sk__s { stroke: var(--ink); stroke-width: .8; }
+      .sk__d { stroke: var(--red); stroke-width: .8; }
+      .sk span { display: block; margin-top: 6px; font-size: 11px; color: var(--mute); }
+      .book__cast { position: absolute; top: 0; bottom: 0; left: var(--side, 50%); width: 50%; z-index: 5; pointer-events: none; opacity: calc(var(--cast, 0) * .9); background: linear-gradient(var(--dir, 90deg), rgba(18, 18, 18, .2), rgba(18, 18, 18, 0) 70%); }
+      body::after { content: ''; position: fixed; inset: 0; z-index: 97; pointer-events: none; opacity: .05; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+      .walk__card, .walk__foot, .walk__labels { transition: opacity .5s var(--ease); }
+      .is-fly .walk__card, .is-fly .walk__foot, .is-fly .walk__labels { opacity: 0 !important; }
+      .ln-mask { padding-bottom: .14em; margin-bottom: -.14em; }
+      .peek__pic img { transition: transform 1s var(--ease); }
+      .peek.is-on .peek__pic img { transform: scale(1) !important; }
+      .row::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: var(--red); transform: scaleX(0); transform-origin: left; transition: transform .7s var(--ease); }
+      .row:hover::after, .row:focus-visible::after { transform: scaleX(1); }
+      .row__name { transition: transform .6s var(--ease); }
+      .row:hover .row__name { transform: translateX(14px); }
+      .arc__row { transition: background-color .2s var(--ease); }
+      .arc__row:not(.arc__row--head):hover { background: var(--paper-2); }
+      .foot__row { display: grid; grid-template-columns: 1fr 1.4fr auto; gap: 24px var(--gut); margin-top: 48px; color: var(--ink-2); font-size: 15px; align-items: end; }
+      .foot__up { color: var(--ink); }
+
+      /* ---------- project sheet ---------- */
+      .sheet { position: fixed; inset: 0 0 0 auto; width: min(1120px, 94vw); max-width: none; height: 100%; max-height: none; margin: 0; padding: 0; border: 0; background: var(--sheet); color: var(--ink); }
+      .sheet::backdrop { background: rgba(18, 18, 18, .42); }
+      .sheet__in { height: 100%; overflow-y: auto; overscroll-behavior: contain; padding: 0 clamp(20px, 4vw, 64px) clamp(40px, 5vw, 72px); }
+      .sheet__top { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 64px; background: var(--sheet); border-bottom: 1px solid var(--line); margin-bottom: clamp(28px, 4vw, 56px); }
+      .sheet__top .mono { color: var(--red); }
+      .sheet__x { min-height: 40px; padding: 0 14px; border: 1px solid var(--ink); font-size: 15px; transition: background-color .3s var(--ease), color .3s var(--ease); }
+      .sheet__x:hover { background: var(--ink); color: var(--sheet); }
+      .sheet__h { font: 300 clamp(44px, 6vw, 96px)/0.98 var(--sans); letter-spacing: -0.045em; }
+      .sheet__lede { font-size: clamp(19px, 1.6vw, 23px); line-height: 1.4; color: var(--ink-2); max-width: 40ch; margin-top: 20px; }
+      .sheet__pics { display: grid; gap: clamp(10px, 1.2vw, 18px); margin: clamp(32px, 4vw, 56px) 0; }
+      .sheet__pics--3 { grid-template-columns: 1fr 1fr; }
+      .sheet__pics--3 .pic:first-child { grid-column: 1 / -1; }
+      .sheet__pics--2 { grid-template-columns: 1.78fr 1fr; align-items: end; }
+      .sheet__body { display: grid; grid-template-columns: 1.4fr 1fr; gap: clamp(32px, 5vw, 80px); }
+      .sheet__text { display: grid; gap: 18px; max-width: 62ch; color: var(--ink-2); font-size: 18px; }
+      .facts > div { display: grid; grid-template-columns: 90px 1fr; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+      .facts > div:first-child { border-top: 1px solid var(--ink); }
+      .facts dt { font: 400 12.5px/1.8 var(--mono); color: var(--mute); }
+      .sheet__plan { margin-top: clamp(48px, 6vw, 88px); padding-top: 20px; border-top: 1px solid var(--line); }
+      .sheet__plan svg { display: block; width: 100%; max-width: 760px; margin: 0 auto; overflow: visible; }
+      .sheet__plan figcaption { text-align: center; color: var(--mute); margin-top: 16px; }
+      .pw, .pw2, .pf, .pd, .ps { fill: none; stroke: var(--ink); }
+      .pw { stroke-width: 5; } .pw2 { stroke-width: 3; } .pf { stroke-width: 1; } .ps { stroke-width: .8; stroke: var(--mute); }
+      .pd { stroke-width: .8; stroke-dasharray: 3 4; stroke: var(--mute); }
+      .gap { stroke: var(--sheet); stroke-width: 8; }
+      .pl { font: 400 8.5px var(--mono); fill: var(--ink-2); }
+      .dim line { stroke: var(--red); stroke-width: .8; }
+      .dim text { font: 400 8.5px var(--mono); fill: var(--red); }
+      .sheet__next { margin-top: clamp(48px, 6vw, 88px); border-top: 1px solid var(--ink); }
+      .next { width: 100%; display: grid; grid-template-columns: auto 1fr auto; align-items: baseline; gap: 24px; padding: 24px 0 8px; text-align: left; transition: color .3s var(--ease); }
+      .next .mono { color: var(--mute); }
+      .next__name { font: 300 clamp(30px, 3.6vw, 52px)/1 var(--sans); letter-spacing: -0.04em; }
+      .next svg { width: 28px; height: 28px; align-self: center; }
+      .next:hover { color: var(--red); }
+
+      .toast { position: fixed; z-index: 90; left: 50%; bottom: 24px; transform: translate(-50%, 20px); max-width: calc(100vw - 32px); padding: 14px 18px; background: var(--ink); color: var(--paper); font-size: 15px; opacity: 0; pointer-events: none; transition: opacity .25s var(--ease), transform .35s var(--ease); }
+      .toast.is-on { opacity: 1; transform: translate(-50%, 0); }
+
+      /* ---------- phone ---------- */
+      @media (max-width: 860px) {
+        .head__nav { display: none; }
+        .concept__long { display: none; }
+        .head__plan { margin-left: auto; }
+        .menu__in { grid-template-columns: 1fr; align-items: start; gap: 28px; }
+        .menu__side { grid-template-columns: 1fr auto; align-items: center; max-width: none; width: 100%; gap: 12px 16px; }
+        .menu__side .word { font-size: 40px; }
+        .menu__note, .menu__addr { grid-column: 1 / -1; order: 3; }
+        .menu__side .btn { grid-row: 1; grid-column: 2; min-height: 40px; }
+        .menu__plan svg { max-height: none; }
+        .walk__intro { max-width: none; right: var(--gut); top: calc(var(--head) + 20px); gap: 18px; }
+        .walk__acts .btn { min-height: 44px; padding: 0 16px; font-size: 15px; }
+        .walk__card { bottom: 64px; padding: 18px 18px 20px; gap: 10px; }
+        .walk__line { font-size: 15px; }
+        .walk__keys, .walk__2d { display: none; }
+        .walk__foot { justify-content: center; }
+        .mini { margin: 0 auto; }
+        .index__head, .method__head, .archive__head { grid-template-columns: 1fr; }
+        .row { grid-template-columns: 1fr auto; gap: 6px 12px; padding: 18px 0; }
+        .row__name { grid-column: 1; }
+        .row__year { grid-column: 2; grid-row: 1; }
+        .row__type { grid-column: 1; font-size: 15px; }
+        .row__place { display: none; }
+        .row__go { display: none; }
+        .row__pic { display: block; grid-column: 1 / -1; grid-row: 1; margin-bottom: 8px; }
+        .peek { display: none; }
+        .book, .book__nav { display: none; }
+        .steps { display: grid; grid-auto-flow: column; grid-auto-columns: 80%; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 calc(var(--gut) * -1); padding: 0 var(--gut) 8px; scrollbar-width: none; }
+        .step { scroll-snap-align: start; display: grid; gap: 10px; align-content: start; }
+        .step .pic { margin-bottom: 8px; }
+        .step .pg__h { font-size: 28px; }
+        .arc__row { grid-template-columns: 1fr auto; gap: 2px 12px; }
+        .arc__row > span:nth-child(2) { grid-column: 1; grid-row: 2; color: var(--mute); font-size: 14px; }
+        .arc__place, .arc__status { display: none; }
+        .arc__row span:last-child { grid-column: 2; grid-row: 1; }
+        .arc__row--head > span:nth-child(2), .arc__row--head > span:nth-child(3), .arc__row--head > span:nth-child(4) { display: none; }
+        .mp__name { font-size: 24px; } .mp__m { font-size: 14px; }
+        .studio__pics { grid-template-columns: 1fr; }
+        .studio__tall { width: 70%; justify-self: end; }
+        .studio__facts { grid-template-columns: 1fr; gap: 20px; }
+        .contact { grid-template-columns: 1fr; }
+        .contact__pic { display: none; }
+        .foot__row { grid-template-columns: 1fr; }
+        .sheet { width: 100%; }
+        .sheet__pics--2, .sheet__pics--3 { grid-template-columns: 1fr; }
+        .sheet__body { grid-template-columns: 1fr; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { transition-duration: .01ms !important; }
+      }
+    </style>
+  </body>
+</html>
