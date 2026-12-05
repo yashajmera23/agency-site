@@ -489,8 +489,9 @@ function work() {
       clipPath: 'inset(0% 0% 0% 0% round 16px)', scale: 1, ease: 'none',
       scrollTrigger: { trigger: feature, start: 'top 90%', end: 'top 30%', scrub: 0.6 },
     });
-    gsap.fromTo(phone, { y: 140, rotation: 6 }, {
-      y: -30, rotation: 0, ease: 'none',
+    // small travel: the work carousel clips anything that drops below its slides
+    gsap.fromTo(phone, { y: 50, rotation: 5 }, {
+      y: -10, rotation: 0, ease: 'none',
       scrollTrigger: { trigger: feature, start: 'top bottom', end: 'bottom top', scrub: 0.6 },
     });
   });

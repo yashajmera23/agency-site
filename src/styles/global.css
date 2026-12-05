@@ -386,15 +386,7 @@ html { scrollbar-color: #bdbdbd transparent; caret-color: var(--accent); }
   .points p { display: none; }
   .step p { font-size: var(--t-small); }
   .work__intro p { font-size: var(--t-small); }
-  /* the three screenshots become a swipe row */
-  .project .work__row {
-    display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory;
-    margin-inline: calc(var(--gutter) * -1); padding: 0 var(--gutter) 8px;
-    scroll-padding-inline: var(--gutter); scrollbar-width: none;
-  }
-  .project .work__row::-webkit-scrollbar { display: none; }
-  .project .work__shot { flex: 0 0 78%; scroll-snap-align: start; }
-  .work__shot figcaption span { display: none; }
+  /* the work carousel hides its small screenshots on phones (Work.astro) */
 }
 .mega__dot { color: #ff4f1a; }
 
