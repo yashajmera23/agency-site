@@ -23,6 +23,11 @@ const chars = `${site.days} days.`.split('');
         <span class="sr-only">Website design for small businesses. Your new website, live in </span>
         {chars.map((c) => <span class="ch" aria-hidden="true">{c === ' ' ? ' ' : c}</span>)}
       </h1>
+      <div class="hero__offer">
+        <p class="hero__price"><b>{site.price}, paid once</b> · live in {site.days} days</p>
+        <a class="btn btn--lg" href="#start" data-open-form><span>Start a project</span><Arrow /></a>
+        <p class="hero__mail">or email <a href={`mailto:${site.email}`}>{site.email}</a></p>
+      </div>
     </div>
 
     <div class="stage">
@@ -100,6 +105,13 @@ const chars = `${site.days} days.`.split('');
     overflow: hidden; padding: 0.04em 0 0.16em; margin-bottom: -0.16em;
   }
   .hero .ch { display: inline-block; }
+  /* The offer and the next step: always on the first screen. */
+  .hero__offer { display: grid; justify-items: center; gap: 14px; margin-top: clamp(20px, 3.5vh, 36px); }
+  .hero__price { margin: 0; font-size: var(--t-lead); color: var(--muted); }
+  .hero__price b { color: var(--ink); font-weight: 600; }
+  .hero__mail { margin: 0; font-size: var(--t-small); color: var(--muted); }
+  .hero__mail a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+  .hero__mail a:hover { color: var(--ink); }
   .stage {
     position: relative;
     width: min(1000px, 100%);

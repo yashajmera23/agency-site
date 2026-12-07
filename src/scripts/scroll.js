@@ -98,7 +98,7 @@ function intro(lenis) {
     .to(loader, { yPercent: -100, duration: 0.9, ease: 'power4.inOut' }, '+=0.15')
     .call(() => { loader.remove(); lenis.start(); })
     .to(chars, { y: 0, duration: 1.1, ease: 'power4.out', stagger: 0.045 }, '-=0.45')
-    .from('.hero__eyebrow, .hero__hint', { opacity: 0, y: 12, duration: 0.8, ease: 'power2.out', stagger: 0.15, clearProps: 'transform' }, '-=0.7')
+    .from('.hero__eyebrow, .hero__offer, .hero__hint', { opacity: 0, y: 12, duration: 0.8, ease: 'power2.out', stagger: 0.15, clearProps: 'transform' }, '-=0.7')
     .from('.top > *', { opacity: 0, y: -12, duration: 0.6, ease: 'power2.out', stagger: 0.08, clearProps: 'all' }, '-=0.8');
 }
 
@@ -215,7 +215,7 @@ function hero(dots) {
 
   // Title shrinks to the top; the dot field and the empty wireframe arrive.
   tl.to(q('.hero__hint'), { autoAlpha: 0, duration: 0.04 }, 0)
-    .to(q('.hero__eyebrow'), { autoAlpha: 0, duration: 0.06 }, 0)
+    .to(q('.hero__eyebrow, .hero__offer'), { autoAlpha: 0, duration: 0.06 }, 0)
     .to(q('.hero__title'), {
       scale: () => (isPhone() ? 0.5 : 0.3),
       y: () => -window.innerHeight * (isPhone() ? 0.36 : 0.375),
