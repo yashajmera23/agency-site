@@ -94,11 +94,12 @@ function intro(lenis) {
   // The page is usable the moment the cover has lifted; the rest of the
   // intro plays on top without holding scroll or clicks.
   gsap.timeline()
-    .to(o, { v: total, duration: 1.1, ease: 'power1.inOut', onUpdate: () => { n.textContent = Math.round(o.v); } })
-    .to(loader, { yPercent: -100, duration: 0.9, ease: 'power4.inOut' }, '+=0.15')
+    // Kept short: real visitors decide in 5–25 seconds, so the offer must show fast.
+    .to(o, { v: total, duration: 0.5, ease: 'power1.inOut', onUpdate: () => { n.textContent = Math.round(o.v); } })
+    .to(loader, { yPercent: -100, duration: 0.55, ease: 'power4.inOut' }, '+=0.05')
     .call(() => { loader.remove(); lenis.start(); })
-    .to(chars, { y: 0, duration: 1.1, ease: 'power4.out', stagger: 0.045 }, '-=0.45')
-    .from('.hero__eyebrow, .hero__offer, .hero__hint', { opacity: 0, y: 12, duration: 0.8, ease: 'power2.out', stagger: 0.15, clearProps: 'transform' }, '-=0.7')
+    .to(chars, { y: 0, duration: 0.9, ease: 'power4.out', stagger: 0.035 }, '-=0.3')
+    .from('.hero__eyebrow, .hero__offer, .hero__hint', { opacity: 0, y: 12, duration: 0.6, ease: 'power2.out', stagger: 0.1, clearProps: 'transform' }, '-=0.8')
     .from('.top > *', { opacity: 0, y: -12, duration: 0.6, ease: 'power2.out', stagger: 0.08, clearProps: 'all' }, '-=0.8');
 }
 

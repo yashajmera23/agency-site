@@ -47,6 +47,8 @@ import Arrow from './Arrow.astro';
       </label>
 
       <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" hidden />
+      <!-- Spam trap: people never see this field, form-filling bots do and fill it in. -->
+      <label class="start__hp" aria-hidden="true">Leave this empty <input name="company_fax" type="text" tabindex="-1" autocomplete="off" /></label>
 
       <p class="start__fail" role="alert" hidden data-fail>
         That didn't send, sorry. Please email us at <a data-mailto href={`mailto:${site.email}`}>{site.email}</a>, or <a data-gmail href={`https://mail.google.com/mail/?view=cm&fs=1&to=${site.email}`} target="_blank" rel="noopener">open it in Gmail</a>. Your message is already filled in.
@@ -90,7 +92,9 @@ import Arrow from './Arrow.astro';
     dlg.querySelector('[data-opt]').hidden = isReview();
   }
 
+  let openedAt = 0;
   function open(kind) {
+    openedAt = Date.now();
     form.hidden = false; done.hidden = true; fail.hidden = true;
     form.elements.need.value = kind === 'review' ? 'A review of my current site' : 'A new website';
     sync();
@@ -130,6 +134,14 @@ import Arrow from './Arrow.astro';
     if (firstBad) { firstBad.focus(); return; }
 
     const d = Object.fromEntries(new FormData(form));
+    // Spam: the hidden field was filled in, or the form was sent faster than a person can type.
+    // Show the normal thank-you so the bot learns nothing, and send nothing.
+    if (d.company_fax || Date.now() - openedAt < 4000) {
+      done.querySelector('[data-to]').textContent = d.email;
+      form.hidden = true; done.hidden = false; done.focus();
+      form.reset(); sync();
+      return;
+    }
     const review = isReview();
     const subject = `${review ? 'Review request' : 'New project'} from ${d.name}`;
     fail.hidden = true;
@@ -171,6 +183,7 @@ import Arrow from './Arrow.astro';
 </script>
 
 <style is:global>
+  .start__hp { position: absolute !important; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
   .start {
     border: 0; padding: 0; background: none; color: var(--ink);
     width: min(580px, calc(100vw - 32px)); max-width: none;

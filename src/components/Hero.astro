@@ -2,6 +2,12 @@
 import MockSite from './MockSite.astro';
 import { site } from '../site.js';
 import Arrow from './Arrow.astro';
+import { Image } from 'astro:assets';
+import petals from '../assets/work/petals-home.webp';
+import orrel from '../assets/work/orrel-home.webp';
+import saltera from '../assets/work/saltera-home.webp';
+// Real work on the first screen, so visitors see proof before they scroll.
+const proof = [petals, orrel, saltera].map((img) => ({ img }));
 const cursors = [
   { id: 'research', label: 'Research' },
   { id: 'design', label: 'Design' },
@@ -25,7 +31,15 @@ const chars = `${site.days} days.`.split('');
       </h1>
       <div class="hero__offer">
         <p class="hero__price"><b>{site.price}, paid once</b> · live in {site.days} days</p>
-        <a class="btn btn--lg" href="#start" data-open-form><span>Start a project</span><Arrow /></a>
+        <div class="hero__actions">
+          <a class="btn btn--lg" href="#start" data-open-form><span>Start a project</span><Arrow /></a>
+          <a class="hero__work" href="#work">
+            <span class="hero__stack" aria-hidden="true">
+              {proof.map((p) => <Image src={p.img} alt="" width={96} height={64} densities={[1, 2]} loading="eager" />)}
+            </span>
+            <span>See our work</span>
+          </a>
+        </div>
         <p class="hero__mail">or email <a href={`mailto:${site.email}`}>{site.email}</a></p>
       </div>
     </div>
@@ -85,7 +99,7 @@ const chars = `${site.days} days.`.split('');
     </div>
 
     <div class="hero__flood" aria-hidden="true"></div>
-    <p class="hero__hint" aria-hidden="true">Scroll to watch it get built <Arrow dir="down" /></p>
+    <p class="hero__hint" aria-hidden="true">Scroll to see how a site gets built in {site.days} days <Arrow dir="down" /></p>
     <div class="days" aria-hidden="true" data-total={site.days}>
       <span>Day <b data-day>1</b> of {site.days}</span>
       <div class="days__bar"><i></i></div>
@@ -105,13 +119,34 @@ const chars = `${site.days} days.`.split('');
     overflow: hidden; padding: 0.04em 0 0.16em; margin-bottom: -0.16em;
   }
   .hero .ch { display: inline-block; }
+  /* cap the headline by screen height too, so offer and work fit on laptop screens */
+  .hero h1 { font-size: min(var(--t-giant), 30svh); }
   /* The offer and the next step: always on the first screen. */
-  .hero__offer { display: grid; justify-items: center; gap: 14px; margin-top: clamp(20px, 3.5vh, 36px); }
+  .hero__offer { display: grid; justify-items: center; gap: 18px; margin-top: calc(min(var(--t-giant), 30svh) * 0.2); }
   .hero__price { margin: 0; font-size: var(--t-lead); color: var(--muted); }
   .hero__price b { color: var(--ink); font-weight: 600; }
   .hero__mail { margin: 0; font-size: var(--t-small); color: var(--muted); }
   .hero__mail a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
   .hero__mail a:hover { color: var(--ink); }
+  /* Two actions side by side: the main one, and a quieter link to real work. */
+  .hero__actions { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px 28px; }
+  .hero__work {
+    display: inline-flex; align-items: center; gap: 12px;
+    color: var(--ink); font-weight: 600; font-size: clamp(0.95rem, 1.2vw, 1.05rem);
+    text-decoration: none;
+  }
+  .hero__work > span:last-child { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+  .hero__stack { display: inline-flex; }
+  .hero__stack img {
+    display: block; width: 48px; height: 32px; object-fit: cover; object-position: top;
+    border-radius: 6px; border: 2px solid #fff; box-shadow: 0 0 0 1px var(--line);
+    margin-left: -14px; transition: transform 0.2s ease;
+  }
+  .hero__stack img:first-child { margin-left: 0; }
+  .hero__work:hover .hero__stack img { transform: translateY(-2px); }
+  .hero__work:hover .hero__stack img:nth-child(2) { transition-delay: 0.03s; }
+  .hero__work:hover .hero__stack img:nth-child(3) { transition-delay: 0.06s; }
+  @media (max-height: 700px) { .motion .hero__hint { display: none; } }
   .stage {
     position: relative;
     width: min(1000px, 100%);
@@ -142,7 +177,8 @@ const chars = `${site.days} days.`.split('');
   .cursor, .approve, .hero__hint, .hero__grid, .float, .select, .days { display: none; }
 
   /* ---------- Scroll scene: only when motion is allowed ---------- */
-  .motion .hero { height: 640vh; padding: 0; }
+  .motion .hero { height: 320vh; padding: 0; }
+  @media (max-width: 640px) { .motion .hero { height: 280vh; } }
   .motion .hero__pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
 
   .motion .hero__grid {
