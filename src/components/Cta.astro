@@ -27,7 +27,7 @@ const ring = `NEW WEBSITE · ${site.days} DAYS · ${site.price}, PAID ONCE ·`;
           <>{i > 0 && (i === niches.length - 1 ? ' and ' : ', ')}<a href={`/${n.slug}/`}>{n.short.replace(/^\w/, (c) => c.toLowerCase())}</a></>
         ))}
       </nav>
-      <span><a href="/privacy/">Privacy</a> · <a href={`mailto:${site.email}`}>{site.email}</a></span>
+      <span><a href="/pricing/">Pricing</a> · <a href="/care-plans/">Care plans</a> · <a href="/white-label/">For agencies</a> · <a href="/privacy/">Privacy</a> · <a href={`mailto:${site.email}`}>{site.email}</a></span>
     </footer>
   </div>
 </section>

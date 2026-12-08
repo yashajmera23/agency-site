@@ -1,0 +1,86 @@
+---
+// DRAFT (8 Dec 2026), not live. Three ways to work with us.
+// Only the Starter price is shown. Business and agency prices are shared by email or on a call (Yash, 8 Dec 2026).
+import Base from '../layouts/Base.astro';
+import Tiers from '../components/Tiers.astro';
+import Cta from '../components/Cta.astro';
+import { site } from '../site.js';
+
+const faqs = [
+  ['Which one do I need?', `If you need a clear site of up to 5 pages, the ${site.price} Starter site covers it. If you need more pages, a blog, bookings, a client login or several locations, you need Business. Not sure? Tell us what you have in mind and we'll say which fits, before you pay anything.`],
+  ['How much is a Business site?', 'It depends on the size of the job. We send a fixed quote by email after a short call. The price on the quote is the price you pay.'],
+  ['How do I pay?', 'Half before we start, half when you approve the finished site. We send an invoice for each.'],
+  ['Do I have to take a care plan?', 'No. The site is yours either way. A care plan is for owners who would rather we kept it updated and safe each month. Ask us for the monthly price, and start or cancel any time.'],
+  ['Are there any other costs?', 'Your domain and hosting, which you pay to the provider directly. That is usually a few dollars a month for a Starter site.'],
+];
+const ld = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'OfferCatalog',
+    name: `${site.name} website pricing`,
+    url: new URL('/pricing/', Astro.site).href,
+    itemListElement: [
+      { '@type': 'Offer', name: 'Starter website', price: site.price.replace(/[^0-9.]/g, ''), priceCurrency: 'USD' },
+      { '@type': 'Offer', name: 'Business website' },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+  },
+];
+---
+<Base title="Website Design Pricing | Next Monday" description={`Website design pricing for small businesses: a Starter site for ${site.price} in ${site.days} days, or a bigger Business site quoted for your firm. Fixed prices, paid in two halves.`} path="/pricing/" ld={ld}>
+  <section class="section nhero">
+    <div class="wrap">
+      <span class="label">Pricing</span>
+      <h1 class="nhero__h1">Fixed prices. You know the number before we start.</h1>
+      <p class="lead">Pick the site that fits your business today. You pay half to start and half when you approve the finished site.</p>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="wrap">
+      <Tiers tiers={[
+        {
+          name: 'Starter',
+          price: site.price,
+          per: 'paid once',
+          note: `A clear site for a small firm, live in ${site.days} days.`,
+          items: ['Up to 5 pages', 'Design and build, on phones and desktop', 'Contact form and one-tap calling', 'Basic SEO setup', '2 rounds of changes', 'Handover video', `Live in ${site.days} days`],
+          cta: 'Start a Starter site', form: true,
+        },
+        {
+          name: 'Business',
+          note: 'A bigger site for a firm with more to show. Fixed quote by email after one short call.',
+          items: ['Up to 15 pages', 'A design made for your brand, not a starting layout', 'A blog or news section you can edit yourself', 'Bookings, a client portal link, or a quote form', 'Page text written with you', 'SEO setup for every service and location', '3 rounds of changes', 'Live in 3 to 4 weeks'],
+          cta: 'Ask for a quote', form: true, pick: true,
+        },
+        {
+          name: 'For agencies',
+          note: 'We build under your agency\'s name, and your client never hears of us.',
+          items: ['Your brand on everything', 'You keep the client', 'Fixed price per site', 'Help with more work when you are busy'],
+          cta: 'See the agency offer', href: '/white-label/',
+        },
+      ]} />
+      <p class="pnote">Want us to look after the site after launch? See our <a href="/care-plans/">care plans</a>. They are optional.</p>
+    </div>
+  </section>
+
+  <section class="section" id="questions">
+    <div class="wrap">
+      <div class="head"><h2 class="h2">Questions about price.</h2></div>
+      <div class="faq">
+        {faqs.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}
+      </div>
+    </div>
+  </section>
+
+  <Cta />
+</Base>
+
+<style>
+  .pnote { margin-top: 28px; font-size: var(--t-lead); color: var(--muted); }
+  .pnote a { color: var(--ink); text-underline-offset: 4px; }
+</style>

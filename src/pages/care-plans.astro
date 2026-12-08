@@ -1,0 +1,81 @@
+---
+// DRAFT (8 Dec 2026), not live. Care plans approved by Yash on 8 Dec 2026. Prices are shared by email or on a call, never on the page.
+import Base from '../layouts/Base.astro';
+import Tiers from '../components/Tiers.astro';
+import Cta from '../components/Cta.astro';
+import { site } from '../site.js';
+
+const faqs = [
+  ['Do I need a care plan?', 'No. Every site we build is yours to run, and the handover video shows you how. A care plan is for owners who would rather not think about the site at all.'],
+  ['Can I cancel?', 'Yes, any month, by email. There is no contract. The site, the domain and the hosting stay yours.'],
+  ['What counts as an edit?', 'Changing text, photos, prices, opening hours, team members or a service page. A new feature, like bookings or a shop, is a separate job, and we quote it first.'],
+  ['What if I need more time one month?', 'We tell you before we go over and agree the extra cost with you first. Unused hours don\'t carry over to the next month.'],
+  ['Can I get a care plan for a site you didn\'t build?', 'Sometimes. We look at it first and tell you if we can look after it, and for how much.'],
+  ['How much does it cost?', 'It depends on your site and which plan you pick. Write to us or book a short call, and we\'ll send you a fixed monthly price.'],
+  ['How do I pay?', 'We send an invoice at the start of each month.'],
+];
+const ld = [{
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+}];
+---
+<Base title="Website Care Plans | Next Monday" description="Monthly website care for small businesses: updates, backups, security and edits for one fixed monthly fee. No contract, cancel any month." path="/care-plans/" ld={ld}>
+  <section class="section nhero">
+    <div class="wrap">
+      <span class="label">Care plans</span>
+      <h1 class="nhero__h1">We keep your site up to date, so you don't have to.</h1>
+      <p class="lead">A monthly plan for the edits, checks and updates a business site needs after launch. It's optional, there's no contract, and you can cancel any month.</p>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="wrap">
+      <Tiers tiers={[
+        {
+          name: 'Essential',
+          note: 'For a site that changes now and then.',
+          items: ['Up to 1 hour of edits a month', 'Software and security updates', 'A backup every month', 'We watch the site and tell you if it goes down', 'Form and link check every month', 'Reply within 2 working days'],
+          cta: 'Ask about Essential', form: true,
+        },
+        {
+          name: 'Growth',
+          note: 'For a firm that wants the site to keep bringing in work.',
+          items: ['Everything in Essential', 'Up to 3 hours of edits a month', 'A short report each month: visits, enquiries and what we changed', 'Google Business Profile kept up to date', 'Page titles and speed checked every month', 'Reply within 1 working day'],
+          cta: 'Ask about Growth', form: true, pick: true,
+        },
+      ]} />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="head"><h2 class="h2">What a care plan doesn't cover.</h2></div>
+      <div class="fit">
+        <div class="fit__card fit__card--no">
+          <ul class="ticks ticks--no">
+            <li>Your domain and hosting bills. You keep paying those to the provider.</li>
+            <li>A redesign, new features, a shop or bookings. We quote those as separate jobs.</li>
+            <li>Ads, or a promise of a top Google spot.</li>
+          </ul>
+        </div>
+        <div class="fit__card">
+          <h3>Starting is simple</h3>
+          <p>If we built your site, we can start the plan the day after handover. If we didn't, we look at the site first and tell you if it's a fit.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="questions">
+    <div class="wrap">
+      <div class="head"><h2 class="h2">Questions about care plans.</h2></div>
+      <div class="faq">
+        {faqs.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}
+      </div>
+      <p class="nothers">Need a new site first? <a href="/pricing/">See our prices</a>.</p>
+    </div>
+  </section>
+
+  <Cta />
+</Base>

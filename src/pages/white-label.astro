@@ -1,0 +1,105 @@
+---
+// DRAFT (8 Dec 2026), not live. White-label offer for overseas agencies.
+// No prices on the page: shared by email or on a call (Yash, 8 Dec 2026). Timelines and platforms still to confirm.
+import Base from '../layouts/Base.astro';
+import Tiers from '../components/Tiers.astro';
+import Cta from '../components/Cta.astro';
+import { site } from '../site.js';
+
+const faqs = [
+  ['Will my client know about you?', 'No. We never contact your client unless you ask us to, our name appears nowhere on the site or in the code, and we sign an NDA before the first project.'],
+  ['What do you need from us?', 'A brief, the client\'s logo, photos and text, or a finished design if your team made one. We ask our questions in one list, so you don\'t have to chase us.'],
+  ['How do we talk to you?', 'By email, Slack or a shared project board, whichever you use. We work from India, so you send a brief at the end of your day and wake up to progress.'],
+  ['What do you build with?', 'Tell us what you sell to clients. We confirm we can work in it before you send the first job.'],
+  ['How do we pay?', 'Half when you send the project, half when you approve it. If you send 3 or more sites a month, we agree a lower rate.'],
+  ['Can you look after the sites after launch?', 'Yes, still under your name. You set the price for your client, and pay us a fixed monthly fee per site.'],
+];
+const ld = [{
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+}];
+---
+<Base title="White-Label Web Design for Agencies | Next Monday" description="White-label website design and development for agencies. We build sites under your name, at a fixed price per site, so you can take on more clients without hiring." path="/white-label/" ld={ld}>
+  <section class="section nhero">
+    <div class="wrap">
+      <span class="label">For agencies</span>
+      <h1 class="nhero__h1">Your agency's name on the site. Our team behind it.</h1>
+      <p class="lead">Take on more website work without hiring. We design and build under your brand, at a fixed price per site, and your client only ever deals with you.</p>
+      <div class="nhero__act">
+        <a class="btn btn--lg" href={`mailto:${site.email}?subject=White-label%20websites`}><span>Talk about a first project</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="head"><h2 class="h2">How it works.</h2></div>
+      <ol class="points">
+        <li><div><b>You send the brief</b><p>A design file, or just the client's content and a few sites they like.</p></div></li>
+        <li><div><b>We send a fixed price and a date</b><p>Within one working day. No hourly billing.</p></div></li>
+        <li><div><b>We build it under your name</b><p>You get a private preview link to show your client.</p></div></li>
+        <li><div><b>You approve, then hand it over</b><p>Changes go through you. Our name appears nowhere.</p></div></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="head"><h2 class="h2">What we can take on.</h2><p class="lead">Fixed price per site, agreed by email before we start. Write to us and we'll send our agency rates.</p></div>
+      <Tiers tiers={[
+        {
+          name: 'Standard site',
+          note: 'Up to 5 pages, built from your design or brief.',
+          items: ['Up to 5 pages', 'Works on phones and desktop', 'Contact form and basic SEO setup', '2 rounds of changes', 'Ready in 7 to 10 working days'],
+        },
+        {
+          name: 'Larger site',
+          note: 'More pages, a blog, bookings or a client login.',
+          items: ['Up to 15 pages', 'Blog or news your client can edit', 'Bookings, quote forms or integrations', '3 rounds of changes', 'Ready in 3 to 4 weeks'],
+          pick: true,
+        },
+        {
+          name: 'Site care',
+          note: 'Updates and edits after launch, still under your name.',
+          items: ['Up to 1 hour of edits a month', 'Software and security updates', 'Monthly backup and uptime watch', 'You set your own price to the client'],
+        },
+      ]} />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="head"><h2 class="h2">Is this right for you?</h2></div>
+      <div class="fit">
+        <div class="fit__card">
+          <h3>A good fit</h3>
+          <ul class="ticks">
+            <li>You sell websites, but your team is busy with other work</li>
+            <li>You'd rather pay per site than hire a developer</li>
+            <li>Your clients are small businesses and professional firms</li>
+          </ul>
+        </div>
+        <div class="fit__card fit__card--no">
+          <h3>Not a fit</h3>
+          <ul class="ticks ticks--no">
+            <li>Large web apps or custom software</li>
+            <li>Work that needs us on your client's calls every week</li>
+          </ul>
+          <p class="nproof">See the kind of sites we build. <a href="/#work">See the work</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="questions">
+    <div class="wrap">
+      <div class="head"><h2 class="h2">Questions agencies ask.</h2></div>
+      <div class="faq">
+        {faqs.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}
+      </div>
+    </div>
+  </section>
+
+  <Cta />
+</Base>

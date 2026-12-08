@@ -1,0 +1,39 @@
+---
+// Side-by-side price cards. Used on /pricing/, /care-plans/ and /white-label/.
+// tiers: [{ name, price, per?, note, items: string[], href?, cta?, form?, pick? }]
+import Arrow from './Arrow.astro';
+interface Tier { name: string; price?: string; per?: string; note: string; items: string[]; href?: string; cta?: string; form?: boolean; pick?: boolean }
+const { tiers } = Astro.props as { tiers: Tier[] };
+---
+<div class="tiers" style={`--cols:${tiers.length}`}>
+  {tiers.map((t) => (
+    <article class:list={['tier', { 'tier--pick': t.pick }]}>
+      <h3 class="tier__name">{t.name}</h3>
+      {t.price && <p class="tier__price">{t.price}{t.per && <span>{t.per}</span>}</p>}
+      <p class="tier__note">{t.note}</p>
+      <ul class="ticks tier__list">{t.items.map((i) => <li>{i}</li>)}</ul>
+      {t.cta && (
+        <a class:list={['btn', 'tier__btn', { 'btn--light': t.pick }]} href={t.href ?? '#start'} data-open-form={t.form ? '' : undefined}>
+          <span>{t.cta}</span><Arrow />
+        </a>
+      )}
+    </article>
+  ))}
+</div>
+
+<style>
+  .tiers { display: grid; grid-template-columns: repeat(var(--cols), 1fr); gap: 16px; align-items: stretch; }
+  .tier { display: flex; flex-direction: column; border-radius: var(--radius); padding: clamp(24px, 3vw, 40px); background: var(--wire); }
+  .tier--pick { background: var(--ink); color: #fff; }
+  .tier__name { font-size: var(--t-small); font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+  .tier--pick .tier__name, .tier--pick .tier__note { color: #b5b5b5; }
+  .tier__price { font-size: clamp(2.75rem, 5vw, 4.5rem); font-weight: 600; letter-spacing: -0.06em; line-height: 1; margin-top: 20px; font-variant-numeric: tabular-nums; }
+  .tier__price span { font-size: var(--t-body); letter-spacing: 0; font-weight: 500; margin-left: 6px; color: var(--muted); }
+  .tier--pick .tier__price span { color: #b5b5b5; }
+  .tier__note { color: var(--muted); margin-top: 14px; font-size: var(--t-body); min-height: 3em; }
+  .tier__list { margin-top: 24px; flex: 1; }
+  .tier__list li { font-size: var(--t-body); padding: 12px 0 12px 28px; }
+  .tier--pick .tier__list li { border-color: #2a2a2a; }
+  .tier__btn { margin-top: 28px; align-self: flex-start; }
+  @media (max-width: 900px) { .tiers { grid-template-columns: 1fr; } .tier__note { min-height: 0; } }
+</style>
