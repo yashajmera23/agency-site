@@ -1,0 +1,15 @@
+---
+// GitHub Pages serves this for any missing address. Kept out of Google.
+import Base from '../layouts/Base.astro';
+import Cta from '../components/Cta.astro';
+---
+<Base title="Page not found | Next Monday" description="This page doesn't exist. Go back to the Next Monday home page." path="/404.html" noindex>
+  <section class="section nhero">
+    <div class="wrap">
+      <span class="label">404</span>
+      <h1 class="nhero__h1">This page doesn't exist.</h1>
+      <p class="lead">The link may be old or mistyped. <a href="/">Go to the home page</a> to see what we build.</p>
+    </div>
+  </section>
+  <Cta />
+</Base>
