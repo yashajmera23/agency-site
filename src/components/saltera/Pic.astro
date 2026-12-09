@@ -1,0 +1,34 @@
+---
+// One photo slot for the Saltera concept site. Shows Yash's photo once
+// public/work/saltera/img/<n>.webp exists, and a tinted placeholder until then.
+import { existsSync } from 'node:fs';
+
+interface Props { n: string; alt: string; ratio?: string; eager?: boolean; cls?: string; reveal?: boolean }
+const { n, alt, ratio, eager = false, cls = '', reveal = true } = Astro.props;
+
+// Placeholder tints, picked from the light each photo will have.
+const tints: Record<string, [string, string]> = {
+  hero: ['#8ea6b1', '#2b4755'],
+  'villa-faro': ['#c9c2b4', '#4c6b78'],
+  'villa-grotta': ['#b9ad9a', '#5a4f43'],
+  'villa-ulivo': ['#a9ad8f', '#4f5a45'],
+  'villa-scoglio': ['#c4bdaf', '#355766'],
+  'suite-bed': ['#ddd8cf', '#8d9ea4'],
+  'suite-bath': ['#d3ccc0', '#7f8b8d'],
+  'suite-lounge': ['#cfc6b8', '#6e6458'],
+  pool: ['#b7c9cc', '#3f6d7c'],
+  'coast-aerial': ['#7fa7ad', '#29505a'],
+  boat: ['#8fbcc0', '#2f5f68'],
+  chef: ['#c7a77f', '#5b4330'],
+  spa: ['#8b8378', '#2f2b27'],
+  swim: ['#7fb2b8', '#244a55'],
+  dusk: ['#56647a', '#141d2b'],
+};
+const has = existsSync(`public/work/saltera/img/${n}.webp`);
+const [a, b] = tints[n] ?? ['#a3afb2', '#3d4f57'];
+---
+<div class:list={['pic', cls]} style={`--a:${a};--b:${b};${ratio ? `aspect-ratio:${ratio};` : ''}`} data-reveal={reveal ? '' : undefined}>
+  {has
+    ? <img src={`/work/saltera/img/${n}.webp`} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" />
+    : <span class="pic__ph" role="img" aria-label={alt} />}
+</div>

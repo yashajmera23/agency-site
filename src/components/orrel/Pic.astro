@@ -1,0 +1,14 @@
+---
+// One photo slot for the Orrel concept site. Shows Yash's photo once
+// public/work/orrel/img/<n>.webp exists, and a hatched placeholder until then.
+import { existsSync } from 'node:fs';
+
+interface Props { n: string; alt: string; ratio?: string; eager?: boolean; cls?: string }
+const { n, alt, ratio, eager = false, cls = '' } = Astro.props;
+const has = existsSync(`public/work/orrel/img/${n}.webp`);
+---
+<div class:list={['pic', cls]} style={ratio ? `aspect-ratio:${ratio}` : undefined}>
+  {has
+    ? <img src={`/work/orrel/img/${n}.webp`} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" />
+    : <span class="pic__ph" role="img" aria-label={alt}><span class="pic__n">{n}</span></span>}
+</div>
