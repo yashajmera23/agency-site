@@ -40,7 +40,7 @@ const chars = `${site.days} days.`.split('');
             <span>See our work</span>
           </a>
         </div>
-        <p class="hero__mail">or email <a href={`mailto:${site.email}`}>{site.email}</a></p>
+        <p class="hero__mail">or <a href={`mailto:${site.email}?subject=${encodeURIComponent('New website enquiry')}`}>email us</a></p>
       </div>
     </div>
 
