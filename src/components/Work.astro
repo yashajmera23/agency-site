@@ -224,6 +224,13 @@ const projects = [
       if (e.isIntersecting) { v.preload = 'auto'; v.play().catch(() => {}); } else v.pause();
     }), { threshold: 0.6 });
     vids.forEach((v) => io.observe(v));
+    // start downloading a reel shortly before its slide comes into view, so it plays without a stall
+    const near = new IntersectionObserver((es) => es.forEach((e) => {
+      if (!e.isIntersecting) return;
+      (e.target as HTMLVideoElement).preload = 'auto';
+      near.unobserve(e.target);
+    }), { rootMargin: '400px 100%' });
+    vids.forEach((v) => near.observe(v));
   }
 </script>
 
